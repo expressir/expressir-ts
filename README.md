@@ -1,8 +1,8 @@
 # expressir-ts
 
-TypeScript/wasm runtime for [Expressir](https://github.com/lutaml/expressir):
+TypeScript/wasm runtime for [Expressir](https://github.com/expressir/expressir):
 EXPRESS schema parse, remark attach, format, check, and the
-ISO 10303-21 population — the [expressir-rs](https://github.com/lutaml/expressir-rs)
+ISO 10303-21 population — the [expressir-rs](https://github.com/expressir/expressir-rs)
 core compiled to wasm, the same engine the ruby, rust, C, and python
 tiers use.
 
@@ -22,7 +22,7 @@ consume, the same shape the C ABI's `expr_parse_schema` returns);
 ## Development
 
 ```sh
-git clone --recurse-submodules https://github.com/lutaml/expressir-ts
+git clone --recurse-submodules https://github.com/expressir/expressir-ts
 cd expressir-ts
 npm run refresh-wasm   # rebuilds vendor/expressir-wasm from the pinned submodule
 npm install && npm test
