@@ -1,6 +1,96 @@
 /* @ts-self-types="./expressir.d.ts" */
 
 /**
+ * An incremental parse session over one EXPRESS source
+ * (expressir-rs#301). `new Session(source)` parses the source
+ * (throws on an unparsable source); `apply_edit(start_byte,
+ * end_byte, replacement)` replaces the byte span and returns the
+ * result JSON (`{"ok":true}` / `{"ok":false,"error":"..."}`);
+ * `wire()` returns the current model wire JSON (`source.exp`).
+ * Release it with the generated `free()` (Rust drops the session
+ * state; wasm32 re-parses the full source per edit through the
+ * walker, since parsanol's incremental cache compaction needs a
+ * monotonic clock absent on wasm32-unknown-unknown).
+ */
+class Session {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        SessionFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_session_free(ptr, 0);
+    }
+    /**
+     * @param {number} start_byte
+     * @param {number} end_byte
+     * @param {string} replacement
+     * @returns {string}
+     */
+    apply_edit(start_byte, end_byte, replacement) {
+        let deferred5_0;
+        let deferred5_1;
+        try {
+            const val2 = +start_byte;
+            const val3 = +end_byte;
+            const ptr0 = passStringToWasm0(replacement, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.session_apply_edit(this.__wbg_ptr, val2, val3, ptr0, len0);
+            var ptr4 = ret[0];
+            var len4 = ret[1];
+            if (ret[3]) {
+                ptr4 = 0; len4 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
+        } finally {
+            wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * @param {string} source
+     */
+    constructor(source) {
+        const ptr0 = passStringToWasm0(source, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.session_new(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        SessionFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {string}
+     */
+    wire() {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const ret = wasm.session_wire(this.__wbg_ptr);
+            var ptr1 = ret[0];
+            var len1 = ret[1];
+            if (ret[3]) {
+                ptr1 = 0; len1 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred2_0 = ptr1;
+            deferred2_1 = len1;
+            return getStringFromWasm0(ptr1, len1);
+        } finally {
+            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
+}
+if (Symbol.dispose) Session.prototype[Symbol.dispose] = Session.prototype.free;
+exports.Session = Session;
+
+/**
  * @param {string} wire_json
  * @param {string} source
  * @param {boolean} annotations
@@ -459,6 +549,36 @@ function format(wire_json, no_remarks) {
     }
 }
 exports.format = format;
+
+/**
+ * @param {string} wire_json
+ * @param {boolean} no_remarks
+ * @param {boolean} keep_untagged_remarks
+ * @returns {string}
+ */
+function format_with_options(wire_json, no_remarks, keep_untagged_remarks) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const val2 = +no_remarks;
+        const val3 = +keep_untagged_remarks;
+        const ptr0 = passStringToWasm0(wire_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.format_with_options(ptr0, len0, val2, val3);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+exports.format_with_options = format_with_options;
 
 /**
  * @param {string} repository_json
@@ -1210,6 +1330,9 @@ exports.xsd_xml = xsd_xml;
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
+        __wbg___wbindgen_throw_5fdf39e2e70b75b3: function(arg0, arg1) {
+            throw new Error(getStringFromWasm0(arg0, arg1));
+        },
         __wbg_getRandomValues_2dd18d196cda08aa: function() { return handleError(function (arg0, arg1) {
             globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
         }, arguments); },
@@ -1232,6 +1355,10 @@ function __wbg_get_imports() {
         "./expressir_bg.js": import0,
     };
 }
+
+const SessionFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_session_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
