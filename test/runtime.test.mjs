@@ -5,6 +5,7 @@ import {
   parseSchema,
   attachRemarks,
   format,
+  formatWithOptions,
   check,
   parsePopulation,
   validatePopulation,
@@ -38,6 +39,7 @@ import {
   evalBuiltin,
   schemaCompare,
   schemaPatch,
+  IncrementalSession,
 } from "../dist/runtime.js";
 
 const SCHEMA =
@@ -66,6 +68,51 @@ test("wireSchema inventories declarations and drives the round trip", () => {
   const stripped = format(attached, true);
   assert.match(stripped, /END_ENTITY;/);
   assert.ok(Array.isArray(check(wire)));
+});
+
+test("formatWithOptions keeps untagged remarks when noRemarks is set", () => {
+  const source = [
+    "SCHEMA demo;",
+    "  -- untagged schema remark",
+    "  ENTITY e;",
+    "    a : STRING;",
+    '    (*"demo.e" the note *)',
+    "  END_ENTITY;",
+    "  -- after entity",
+    "END_SCHEMA;",
+    "",
+  ].join("\n");
+  const attached = attachRemarks(wireSchema(source), source);
+
+  const all = formatWithOptions(attached);
+  assert.equal(all, format(attached));
+  assert.ok(all.includes('(*"demo.e" the note *)'));
+  assert.ok(all.includes("-- untagged schema remark"));
+  assert.ok(all.includes("-- after entity"));
+
+  // keepUntaggedRemarks is observable only with noRemarks set: the
+  // full-remark form renders identically either way.
+  assert.equal(formatWithOptions(attached, false, true), all);
+
+  // noRemarks with keepUntaggedRemarks false strips both the tagged
+  // descriptions and the untagged comments — format(wire, true).
+  const stripped = formatWithOptions(attached, true, false);
+  assert.equal(stripped, format(attached, true));
+  assert.ok(!stripped.includes('(*"demo.e" the note *)'));
+  assert.ok(!stripped.includes("-- untagged schema remark"));
+  assert.ok(!stripped.includes("-- after entity"));
+  assert.match(stripped, /SCHEMA demo;/);
+  assert.match(stripped, /END_SCHEMA;/);
+
+  // keepUntaggedRemarks keeps the source's own comments while stripping
+  // the tagged descriptions.
+  const kept = formatWithOptions(attached, true, true);
+  assert.ok(!kept.includes('(*"demo.e" the note *)'));
+  assert.ok(kept.includes("-- untagged schema remark"));
+  assert.ok(kept.includes("-- after entity"));
+  assert.match(kept, /SCHEMA demo;/);
+  assert.match(kept, /END_SCHEMA;/);
+  assert.equal(formatWithOptions(JSON.stringify(attached), true, true), kept);
 });
 
 test("parseSchema returns the compact inventory view", () => {
@@ -659,4 +706,92 @@ test("schemaPatch applies the compare envelope to the base schema", () => {
   );
   assert.deepEqual(schemaPatch(base, schemaCompare(base, base)), base);
   assert.throws(() => schemaPatch(base, "not json"), /deltas json/);
+});
+
+const SESSION_SCHEMA =
+  "SCHEMA demo;\n  ENTITY e;\n    a : STRING;\n  END_ENTITY;\nEND_SCHEMA;\n";
+
+test("IncrementalSession parses, applies edits and exposes the model wire", () => {
+  const session = new IncrementalSession(SESSION_SCHEMA);
+  try {
+    assert.equal(session.closed, false);
+    assert.deepEqual(session.wire(), wireSchema(SESSION_SCHEMA));
+
+    // Insert an attribute before END_ENTITY; the edited wire matches a
+    // fresh parse of the edited source.
+    const at = SESSION_SCHEMA.indexOf("  END_ENTITY;");
+    const insert = "    b : INTEGER;\n";
+    const editedSource =
+      SESSION_SCHEMA.slice(0, at) + insert + SESSION_SCHEMA.slice(at);
+    assert.deepEqual(session.applyEdit(at, at, insert), { ok: true });
+    const edited = session.wire();
+    assert.deepEqual(edited, wireSchema(editedSource));
+    assert.deepEqual(
+      edited.schemas[0].entities[0].attributes.map((attribute) => attribute.id),
+      ["a", "b"],
+    );
+  } finally {
+    session.close();
+  }
+});
+
+test("IncrementalSession reports a failed edit and recovers on the next edit", () => {
+  const session = new IncrementalSession(SESSION_SCHEMA);
+  try {
+    // Drop the final semicolon: the edited source no longer parses, the
+    // session holds no tree, and wire() throws until a repair lands.
+    const semi = SESSION_SCHEMA.lastIndexOf(";");
+    const broken = session.applyEdit(semi, semi + 1, "");
+    assert.equal(broken.ok, false);
+    assert.equal(typeof broken.error, "string");
+    assert.ok(broken.error.length > 0);
+    assert.throws(() => session.wire(), /session has no tree/);
+
+    // The repairing edit re-seeds from a full parse of the restored source.
+    assert.deepEqual(session.applyEdit(semi, semi, ";"), { ok: true });
+    assert.deepEqual(session.wire(), wireSchema(SESSION_SCHEMA));
+  } finally {
+    session.close();
+  }
+});
+
+test("IncrementalSession rejects bad spans, unparsable sources and a closed session", () => {
+  const session = new IncrementalSession(SESSION_SCHEMA);
+  try {
+    assert.throws(() => session.applyEdit(-1, 0, "x"), RangeError);
+    assert.throws(() => session.applyEdit(0, 1.5, "x"), RangeError);
+    assert.throws(
+      () =>
+        session.applyEdit(SESSION_SCHEMA.length + 1, SESSION_SCHEMA.length + 1, "x"),
+      /out of bounds/,
+    );
+    assert.throws(() => session.applyEdit(5, 2, "x"), /out of bounds/);
+    // The rejected spans left the session untouched.
+    assert.deepEqual(session.wire(), wireSchema(SESSION_SCHEMA));
+  } finally {
+    session.close();
+  }
+
+  // A span splitting a UTF-8 character throws and leaves the session
+  // untouched.
+  const multibyte = "SCHEMA demo;\n-- Příliš\nEND_SCHEMA;\n";
+  const multibyteSession = new IncrementalSession(multibyte);
+  try {
+    const split =
+      Buffer.byteLength(multibyte.slice(0, multibyte.indexOf("ř")), "utf8") + 1;
+    assert.throws(() => multibyteSession.applyEdit(split, split + 1, "x"), /UTF-8/);
+    assert.deepEqual(multibyteSession.wire(), wireSchema(multibyte));
+  } finally {
+    multibyteSession.close();
+  }
+
+  const guard = new IncrementalSession(SESSION_SCHEMA);
+  assert.equal(guard.closed, false);
+  guard.close();
+  assert.equal(guard.closed, true);
+  guard.close(); // idempotent
+  assert.throws(() => guard.applyEdit(0, 0, ""), /closed/);
+  assert.throws(() => guard.wire(), /closed/);
+
+  assert.throws(() => new IncrementalSession("not express at all"), /Failed/);
 });
