@@ -2,14 +2,14 @@
 //! expressir-rs wasm build (vendor/expressir-wasm/BUILT_FROM pins it)
 //! exposes the engine operations over the model-hash wire JSON and the
 //! Part 21 exchange structure — schema parse, remark attach and scan,
-//! format, check, resolve, population parse/validate/round-trip/type/
-//! semantic validation, diff, SHTOLO/expand, the P28 uos/document
-//! readers, interop writers (XSD, UOS, JSON Schema, OWL, interface
-//! DOT), the evaluator (expressions, calls, WHERE rules, population
-//! checks, builtins), schema compare/patch, the checker, coverage,
-//! ASCII scan, and the LSP document rows. JSON in, JSON out. No
-//! EXPRESS code lives in this package; the engine build is the
-//! contract.
+//! format and format options, check, resolve, population parse/validate/
+//! round-trip/type/semantic validation, diff, SHTOLO/expand, the P28
+//! uos/document readers, interop writers (XSD, UOS, JSON Schema, OWL,
+//! interface DOT), the evaluator (expressions, calls, WHERE rules,
+//! population checks, builtins), schema compare/patch, the checker,
+//! coverage, ASCII scan, the LSP document rows, and the incremental
+//! parse session. JSON in, JSON out. No EXPRESS code lives in this
+//! package; the engine build is the contract.
 
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
@@ -21,6 +21,11 @@ interface WasmExpressir {
   parse_schema(source: string): string;
   attach_remarks(wire_json: string, source: string, annotations: boolean): string;
   format(wire_json: string, no_remarks: boolean): string;
+  format_with_options(
+    wire_json: string,
+    no_remarks: boolean,
+    keep_untagged_remarks: boolean,
+  ): string;
   check(wire_json: string, dialect: string | null): string;
   resolve(wire_json: string): string;
   parse_population(source: string): string;
@@ -58,6 +63,16 @@ interface WasmExpressir {
   eval_builtin(name: string, arguments_json: string): string;
   schema_compare(base_json: string, revised_json: string): string;
   schema_patch(base_json: string, deltas_json: string): string;
+  Session: new (source: string) => WasmSession;
+}
+
+/** The wasm-bindgen `Session` class export: its methods must not be
+ * called after `free()` (the Rust pointer is gone). `IncrementalSession`
+ * below owns that lifecycle. */
+interface WasmSession {
+  free(): void;
+  apply_edit(start_byte: number, end_byte: number, replacement: string): string;
+  wire(): string;
 }
 
 export interface PopulationRecord {
@@ -144,6 +159,22 @@ export function attachRemarks(
 export function format(wire: Record<string, unknown> | string, noRemarks = false): string {
   const wireJson = typeof wire === "string" ? wire : JSON.stringify(wire);
   return wasm().format(wireJson, noRemarks);
+}
+
+/** Formats a wire to EXPRESS text with the formatter's option pair —
+ * the Ruby `Core.format_model_hash(wire, no_remarks, keep_untagged_remarks)`.
+ * `noRemarks` strips the annotation blocks; `keepUntaggedRemarks` keeps
+ * the source's own untagged comments (`--` lines) when `noRemarks` is
+ * set (it has no observable effect when `noRemarks` is false).
+ * `format(wire, noRemarks)` equals `formatWithOptions(wire, noRemarks,
+ * false)`. */
+export function formatWithOptions(
+  wire: Record<string, unknown> | string,
+  noRemarks = false,
+  keepUntaggedRemarks = false,
+): string {
+  const wireJson = typeof wire === "string" ? wire : JSON.stringify(wire);
+  return wasm().format_with_options(wireJson, noRemarks, keepUntaggedRemarks);
 }
 
 /** Runs the checker over a wire; returns the findings array. */
@@ -752,4 +783,83 @@ export function schemaPatch(
     wasm().schema_patch(wireJsonOf(base), wireJsonOf(deltas)),
     "patched schema",
   );
+}
+
+/** One session edit outcome: `ok` true when the edited source parsed;
+ * on a parse failure `ok` false carries the engine error and the
+ * session holds no tree until a repairing edit re-seeds from a full
+ * parse. */
+export type SessionEditResult = { ok: true } | { ok: false; error: string };
+
+function byteOffset(value: number, name: string): number {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new RangeError(`${name} must be a non-negative integer, got ${value}`);
+  }
+  return value;
+}
+
+/** A guarded wrapper over the wasm `Session` class (expressir-rs#301):
+ * a parse session over one EXPRESS source that tracks edits. The wasm
+ * object's methods must never be called after `free()` (a deleted
+ * object is undefined behavior); `close()` releases the Rust session
+ * state and is idempotent, and every method throws after close. */
+export class IncrementalSession {
+  #session: WasmSession | null;
+
+  /** Opens a session over `source`; throws the engine parse error when
+   * the source does not parse. */
+  constructor(source: string) {
+    this.#session = new (wasm().Session)(source);
+  }
+
+  /** Whether `close()` has released the session. */
+  get closed(): boolean {
+    return this.#session === null;
+  }
+
+  /** Replaces the byte span `[startByte, endByte)` of the session's
+   * own source with `replacement` and re-parses. Returns `{ ok: true }`
+   * when the edited source parses and `{ ok: false, error }` on a
+   * parse failure (the session keeps the edited source; the next edit
+   * re-seeds from a full parse). The offsets are UTF-8 byte offsets and
+   * must be non-negative integers (rejects anything else with a
+   * `RangeError`); an out-of-range, reversed or mid-UTF-8 span throws
+   * the engine error and leaves the session untouched. Throws after
+   * `close()`. */
+  applyEdit(startByte: number, endByte: number, replacement: string): SessionEditResult {
+    const session = this.#open();
+    return parseJson<SessionEditResult>(
+      session.apply_edit(
+        byteOffset(startByte, "startByte"),
+        byteOffset(endByte, "endByte"),
+        replacement,
+      ),
+      "edit result",
+    );
+  }
+
+  /** The current model wire JSON (`source.exp`). Throws when the
+   * session holds no tree (its last edit failed to parse) or after
+   * `close()`. */
+  wire(): Record<string, unknown> {
+    const session = this.#open();
+    return parseJson(session.wire(), "session wire");
+  }
+
+  /** Releases the Rust session state; idempotent. */
+  close(): void {
+    const session = this.#session;
+    if (session === null) {
+      return;
+    }
+    this.#session = null;
+    session.free();
+  }
+
+  #open(): WasmSession {
+    if (this.#session === null) {
+      throw new Error("the incremental session is closed");
+    }
+    return this.#session;
+  }
 }

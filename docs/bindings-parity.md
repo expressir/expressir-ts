@@ -9,15 +9,15 @@ Audited at the pins this package ships:
 | Tier | Version | Engine |
 |---|---|---|
 | Ruby (core) | expressir 2.5.39 | ext `expressir_core` over expressir-rs v2.5.24 (`ext/expressir_core/src/lib.rs`) |
-| Engine (Rust) | expressir-rs v2.5.32 (`f4ccc032`) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
-| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same v2.5.32 commit (`vendor/expressir-wasm/BUILT_FROM`) |
+| Engine (Rust) | expressir-rs v2.5.35 (`f9f2589`) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
+| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same v2.5.35 commit (`vendor/expressir-wasm/BUILT_FROM`) |
 | Python (`expressir-py`) | expressir 2.5.23 | `expressir._native` (PyO3 subset) + `_ffi` ctypes over the same `expr_*` C ABI |
 
-The engine and TypeScript rows are re-audited at expressir-rs v2.5.32
-(`f4ccc032`). The Ruby and Python rows are as recorded by the earlier
-parity audit; the engine v2.5.32 exports reach those tiers through their
-own binding PRs (the engine already exports the v2.5.32 surface on the
-C ABI and PyO3).
+The engine and TypeScript rows are re-audited at expressir-rs v2.5.35
+(`f9f2589`). The Ruby and Python rows are as recorded by the earlier
+parity audit; the engine v2.5.32, v2.5.34 and v2.5.35 exports reach those
+tiers through their own binding PRs (the engine already exports the
+surface on the C ABI and PyO3).
 
 Legend for the export column: **Ruby** = `Expressir::Core` magnus
 methods on the ext; **C** = `expr_*` C ABI (expressir-rs
@@ -31,22 +31,29 @@ bindings-parity PRs (expressir-py and this one).
 | Tier | Exposed |
 |---|---|
 | Ruby `Expressir::Core` | 22 singleton methods + `Set`, `BatchStream`, `IncrementalSession`, `RemarkUnit`, `CheckNote` (plus the pure-Ruby model features) |
-| C ABI (`expr_*`) | 36 engine functions (+ `expr_version`, `expr_last_error`, and the 4 handle-based `expr_session_*` functions) |
-| PyO3 (`expressir._native`) | 36 pyfunctions (+ `version`, and the `Session` class) |
-| wasm | 37 exports — the 36 C ABI operations with `population_json` named `population_wire_json` and `wire_schema` split out of `parse_schema` |
-| **TypeScript before this PR** | 24 of 37 wasm exports |
-| **TypeScript after this PR** | **37 of 37 wasm exports** (every export of the v2.5.32 wasm build is wrapped and typed) |
-| Python (`expressir-py`) | 21 of the 36 C ABI functions at its audited pin; the v2.5.32 C ABI + PyO3 exports ride its own bindings PR |
+| C ABI (`expr_*`) | 59 functions: the 38 engine operations (the same set as the wasm functions, with `expr_parse_schema` for `wire_schema`, `expr_schema_inventory` for `parse_schema`, `expr_population_json` for `population_wire_json`, `expr_format_options` for `format_with_options`), the handle-based `expr_session_*` (4), `expr_set_*` (10) and `expr_batch_*` (4), plus the `expr_version`, `expr_last_error` and `expr_string_free` helpers |
+| PyO3 (`expressir._native`) | 40 pyfunctions (the 38 engine operations + `version` + `set_write`) and the `Session`, `Set`, `BatchStream` classes |
+| wasm | 38 exported functions + the `Session` class (constructor, `apply_edit`, `wire`, generated `free()`): the 38 engine operations with `population_wire_json` named so and `wire_schema`/`parse_schema` split out (`format_with_options` and `Session` are the v2.5.34 additions; v2.5.35 fixes the wasm32 `Session`) |
+| **TypeScript before this PR** | 37 of 38 wasm functions (no `format_with_options`, no `Session`) |
+| **TypeScript after this PR** | **38 of 38 wasm functions** (`formatWithOptions` added) and the `IncrementalSession` wrapper for the wasm `Session` class |
+| Python (`expressir-py`) | 21 of the 36 C ABI functions at its audited pin; the v2.5.32–v2.5.35 C ABI + PyO3 exports ride its own bindings PR |
+
+The C ABI's `expr_session_*` handle family, `expr_set_*` /
+`expr_batch_*` and PyO3 `schema_inventory` / `set_write` / `Set` /
+`BatchStream` are native-only (filesystem and worker-thread surfaces);
+the wasm build exports none of them, so the TypeScript package adds no
+wrappers for them. The wasm tier's stateful session is the `Session`
+class instead.
 
 ## Audit table
 
 | Feature | Ruby / C / wasm export | Python exposed | TypeScript exposed | Gap |
 |---|---|---|---|---|
 | Schema parse — model wire | Ruby `Core.parse_to_model_hash` · C `expr_parse_schema` · wasm `wire_schema` | `parse_schema` | `wireSchema` | None. Note the cross-tier naming: Python `parse_schema` (C ABI name) returns the model wire, while wasm/TS `parse_schema`/`parseSchema` returns the compact inventory |
-| Schema parse — compact inventory | wasm `parse_schema` only | — | `parseSchema` | Python lacks the compact view; C ABI has no equivalent export (wasm-only view) → optional Rust export `expr_schema_inventory` |
+| Schema parse — compact inventory | C `expr_schema_inventory` · PyO3 `schema_inventory` (v2.5.34) · wasm `parse_schema` | — | `parseSchema` | None in the engine (v2.5.34 exports all three faces); the Python wrapper rides the expressir-py bindings PR |
 | Remark attach | Ruby `Core.parse_to_model_attached*` (parse pipeline) · C `expr_attach_remarks` · wasm `attach_remarks` | `attach_remarks` | `attachRemarks` | None |
 | Remark scan (`RemarkUnit` rows) | Ruby `Core.scan_remarks(source, annotations)` · C `expr_scan_remarks` · wasm `scan_remarks` | — | `scanRemarks` (new) | None in the engine (v2.5.32 exports all three faces); the Python wrapper rides the expressir-py bindings PR. Rows are the Ruby `RemarkScanner::Remark` serialization: `position`, `end_position`, `line`, `text`, `tag`, `format` |
-| Format | Ruby `Core.format_model_hash(wire, no_remarks, keep_untagged_remarks)` · C `expr_format(wire, no_remarks)` · wasm `format` | `format` | `format` | `keep_untagged_remarks` flag is Ruby-ext only (absent from the C ABI/wasm) |
+| Format | Ruby `Core.format_model_hash(wire, no_remarks, keep_untagged_remarks)` · C `expr_format(wire, no_remarks)`, `expr_format_options(wire, no_remarks, keep_untagged_remarks)` · wasm `format`, `format_with_options` (v2.5.34) | `format` | `format`, `formatWithOptions` (new) | None in the engine (v2.5.34 exports the option pair on the C ABI, PyO3 and wasm; the Python `format_options` wrapper rides its PR). `keepUntaggedRemarks` is observable when `noRemarks` is set: the tagged annotation blocks are stripped and the source's own `--` comments kept. `formatWithOptions(wire, noRemarks, false)` equals `format(wire, noRemarks)` |
 | Checker (findings: id/severity/schema/message) | Ruby `Core.check_model_hash` (`CheckNote`) · C `expr_check` · wasm `check` | `check` | `check` | None — the finding JSON carries the same id/severity/schema/message fields |
 | Resolve references | Ruby `Core.resolve_model_hash` · C `expr_resolve` · wasm `resolve` | `resolve` (new) | `resolve` (new) | None |
 | Typed model objects | Ruby `Core.parse_to_model`, `parse_to_model_attached`, `Set#hydrate_one` | — | — | By design: bindings consume the wire JSON (no node objects) |
@@ -69,8 +76,8 @@ bindings-parity PRs (expressir-py and this one).
 | LSP document symbols | Ruby `Core.lsp_symbols` · C `expr_lsp_symbols` · wasm `lsp_symbols` | — | `lspSymbols` (new) | None in the engine (v2.5.32; the C ABI + PyO3 exports landed after the parity PR); the Python wrapper rides the expressir-py bindings PR |
 | LSP navigation inventory | Ruby `Core.lsp_inventory` · C `expr_lsp_inventory` · wasm `lsp_inventory` | `lsp_inventory` (new) | `lspInventory` (new) | None |
 | LSP rename edits | Ruby `Core.lsp_rename_edits` · C `expr_lsp_rename_edits` · wasm `lsp_rename_edits` | — | `lspRenameEdits` (new) | None in the engine (v2.5.32; the C ABI + PyO3 exports landed after the parity PR); the Python wrapper rides the expressir-py bindings PR |
-| Incremental session | Ruby `Core::IncrementalSession` (`new`, `wire`, `apply_edit`) · C `expr_session_new`, `expr_session_apply_edit`, `expr_session_wire`, `expr_session_free` · PyO3 `Session` | — | — | The wasm surface deliberately omits the stateful session (stateless only), so the TS bindings have no wrapper; the Python `Session` wrapper rides the expressir-py bindings PR |
-| Compiled sets + batch compile | Ruby `Core.write_set`, `Core::Set` (`open`, `digest`, `count`, `next`, `wire_paths`, `hydrate_one`, `matches_sources`), `Core::BatchStream` (`start`, `next`, `write_set`) | — | — | Rust `compiled_set` + `batch` exist; need C ABI exports (handle-based; larger design) |
+| Incremental session | Ruby `Core::IncrementalSession` (`new`, `wire`, `apply_edit`) · C `expr_session_new`, `expr_session_apply_edit`, `expr_session_wire`, `expr_session_free` · PyO3 `Session` · wasm `Session` class (v2.5.34: constructor, `apply_edit`, `wire`, generated `free()`) | — | `IncrementalSession` (new) | None in the engine API (v2.5.34 exports the session on all three faces); the Python `Session` wrapper rides the expressir-py bindings PR. The wasm class is wrapped as `IncrementalSession`, which owns `free()` via idempotent `close()` and guards every method after close. On wasm32 the engine re-parses the full source per edit through the walker (parsanol's incremental cache compaction needs a monotonic clock that wasm32-unknown-unknown lacks — v2.5.35 fixed the construction trap, expressir-rs#312); native targets run the incremental session |
+| Compiled sets + batch compile | Ruby `Core.write_set`, `Core::Set` (`open`, `digest`, `count`, `next`, `wire_paths`, `hydrate_one`, `matches_sources`), `Core::BatchStream` (`start`, `next`, `write_set`) · C `expr_set_*` (10), `expr_batch_*` (4) · PyO3 `set_write`, `Set`, `BatchStream` (v2.5.34) | — | — | Native-only: the compiled-set reader/writer and the batch compiler read files and run worker threads, so the wasm build exports none of them → no TypeScript wrapper. The engine v2.5.34 exports landed on the C ABI and PyO3; the Python wrapper rides its PR |
 | Interop JSON Schema | Ruby `Interop::JsonSchema` (pure Ruby) · C `expr_json_schema` · wasm `json_schema` | — | `jsonSchema` (new) | None in the engine (v2.5.32 exports all three faces); Python wrapper rides its own PR. Input is a single schema node; output is a JSON Schema 2020-12 document |
 | Interop OWL / RDF Turtle | Ruby `Interop::Owl` (pure Ruby) · C `expr_owl` · wasm `owl` | — | `owl` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. `baseIri` null or empty selects `https://expressir.org/owl/{schema.id}#` |
 | Interface GraphViz DOT | Ruby `Express::InterfaceDot` (pure Ruby) · C `expr_interface_dot` · wasm `interface_dot` | — | `interfaceDot` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. Input is a repository wire (resolve first so interface targets carry names), the root schema index, and options (`iface`, `uf_color`, `rf_color`, `depth`, `prune`, `version`) |
@@ -86,8 +93,35 @@ bindings-parity PRs (expressir-py and this one).
 
 ## TypeScript surface
 
-`src/runtime.ts` wraps all 37 wasm exports (previously 24). The 13
-added for engine v2.5.32 (expressir-rs#294), all typed and tested:
+`src/runtime.ts` wraps all 38 wasm functions (previously 37) and the
+wasm `Session` class. The additions for engine v2.5.34/v2.5.35
+(expressir-rs#301, #312), all typed and tested:
+
+- `formatWithOptions(wire, noRemarks = false, keepUntaggedRemarks = false)`
+  — the engine's `format_with_options`: the Ruby
+  `Core.format_model_hash(wire, no_remarks, keep_untagged_remarks)`
+  option pair. `noRemarks` strips the annotation blocks;
+  `keepUntaggedRemarks` keeps the source's own untagged comments (`--`
+  lines) when `noRemarks` is set (with `noRemarks` false it has no
+  observable effect). `formatWithOptions(wire, noRemarks, false)` equals
+  `format(wire, noRemarks)`; `format` itself is unchanged.
+- `IncrementalSession` — a guarded wrapper over the wasm `Session`
+  class: `new IncrementalSession(source)` opens a session (throws the
+  engine parse error for an unparsable source),
+  `applyEdit(startByte, endByte, replacement)` replaces the byte span
+  `[startByte, endByte)` of the session's own source and returns the
+  typed `SessionEditResult` (`{ ok: true }` / `{ ok: false, error }`),
+  `wire()` returns the current model wire (`source.exp`) or throws when
+  the session holds no tree after a failed edit, `closed` reports the
+  state, and `close()` releases the Rust session state via the wasm
+  `free()` (idempotent). Every method throws after `close()`, so a
+  deleted wasm object is never passed across the boundary. The edit
+  offsets are UTF-8 byte offsets and must be non-negative integers
+  (`RangeError` otherwise); an out-of-range, reversed or mid-UTF-8 span
+  throws the engine error and leaves the session untouched.
+
+The 13 added for engine v2.5.32 (expressir-rs#294), all typed and
+tested:
 
 - `scanRemarks(source, annotations = false)` — `RemarkUnit[]` rows
   (`position`, `end_position`, `line`, `text`, `tag`, `format`); with
@@ -151,38 +185,46 @@ Input-shape notes recorded in the JSDoc:
   the engine embeds the schema's wire-carried `source` instead. A wire
   with only `file` entries and no `source` still rejects with the
   engine error.
+- `formatWithOptions` takes the same attached wire as `format`;
+  `keepUntaggedRemarks` only has an observable effect when `noRemarks`
+  is true, and the comments it keeps come from the wire (`attachRemarks`
+  first).
 
 ## Rust build follow-up (expressir-rs)
 
-The follow-up items recorded by the earlier parity PR have landed in the
+The follow-up items recorded by the earlier parity PRs have landed in the
 engine: the wasm concat writer falls back to the wire-carried `source`
 (`src/expand.rs`), the C ABI exposes `expr_lsp_symbols` and
 `expr_lsp_rename_edits`, and the PyO3 module covers the full surface.
-Engine v2.5.32 (expressir-rs#294) also landed the 13 exports this PR
-wraps on the C ABI, PyO3 and wasm. `docs/rust-followup.patch` is the
-historical diff against v2.5.29 and is superseded.
+Engine v2.5.32 (expressir-rs#294) landed the 13 exports the earlier PR
+wraps on the C ABI, PyO3 and wasm. Engine v2.5.34 (expressir-rs#301,
+#302) landed `expr_schema_inventory` / PyO3 `schema_inventory`,
+`expr_format_options` / PyO3 `format_options` / wasm
+`format_with_options`, the wasm `Session` class, and the
+compiled-set/batch handle families on the C ABI and PyO3. Engine
+v2.5.35 (expressir-rs#312) fixed the wasm32 `Session` constructor trap:
+the v2.5.34 wasm session ran parsanol's incremental walker, whose cache
+compaction calls `std::time::Instant::now()` — unsupported on
+wasm32-unknown-unknown ("time not implemented on this platform") — so
+wasm32 now re-parses the full source per edit through `ParsedTree::parse`
+(the engine's v2.5.34 probe ran on wasm32-wasip1, where the clock
+exists). `docs/rust-followup.patch` is the historical diff against
+v2.5.29 and is superseded.
 
 Remaining engine gaps (from the audit table):
 
-- Compact schema inventory on the C ABI (`expr_schema_inventory`) — the
-  wasm-only `parse_schema` view.
 - In-memory concat for hand-built wires without `source`.
-- Stateful incremental session on wasm (deliberately omitted: stateless
-  only; the C ABI `expr_session_*` handles and PyO3 `Session` exist).
-- Compiled sets + batch compile C ABI exports (handle-based design).
-- Formatter `keep_untagged_remarks` flag on the C ABI / wasm (Ruby-ext
-  only).
 - EXPRESS-G/DIM exporter and SMRL XML index/listing: Ruby-only, no Rust
   implementation.
-- Python wrapper exposure of the v2.5.32 engine exports rides the
-  expressir-py bindings PR.
+- Python wrapper exposure of the v2.5.32–v2.5.35 engine exports rides
+  the expressir-py bindings PR.
 
 ## Reproducing the tests
 
 ```sh
 npm install
-npm test   # tsc build + node --test against the vendored v2.5.32 wasm
+npm test   # tsc build + node --test against the vendored v2.5.35 wasm
 ```
 
-The suite runs 33 tests against the committed `vendor/expressir-wasm/`
+The suite runs 37 tests against the committed `vendor/expressir-wasm/`
 build; no wasm rebuild is needed.

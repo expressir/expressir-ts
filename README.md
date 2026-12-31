@@ -1,14 +1,15 @@
 # expressir-ts
 
 TypeScript/wasm runtime for [Expressir](https://github.com/expressir/expressir):
-EXPRESS schema parse, remark attach and scan, format, check and resolve;
-the ISO 10303-21 population (parse, validate, recovery, round trip, diff,
-tagged-value wire, typing, clause 12 semantic validation); SHTOLO
-flatten and concat; coverage; the XSD, ISO 10303-28 uos and JSON Schema
-writers; OWL 2 Turtle and interface GraphViz DOT; the P28 uos/document
-readers; the evaluator (expressions, function calls, WHERE rules,
-population checks, builtins); schema compare and patch; the
-cross-reference report; ASCII scan; and the LSP document rows —
+EXPRESS schema parse, remark attach and scan, format and format options,
+check and resolve; the ISO 10303-21 population (parse, validate, recovery,
+round trip, diff, tagged-value wire, typing, clause 12 semantic
+validation); SHTOLO flatten and concat; coverage; the XSD, ISO 10303-28
+uos and JSON Schema writers; OWL 2 Turtle and interface GraphViz DOT; the
+P28 uos/document readers; the evaluator (expressions, function calls,
+WHERE rules, population checks, builtins); schema compare and patch; the
+cross-reference report; ASCII scan; the LSP document rows; and the guarded
+incremental parse session —
 the [expressir-rs](https://github.com/expressir/expressir-rs) core
 compiled to wasm, the same engine the ruby, rust, C, and python tiers
 use.
@@ -46,12 +47,13 @@ consume, the same shape the C ABI's `expr_parse_schema` returns);
 
 ## Exported surface
 
-All 37 exports of the vendored wasm build (expressir-rs v2.5.32) are
-wrapped:
+All 38 exported functions and the `Session` class of the vendored wasm
+build (expressir-rs v2.5.35) are wrapped:
 
 | Area | Functions |
 |---|---|
-| Schema | `wireSchema`, `parseSchema`, `attachRemarks`, `format`, `check`, `resolve`, `flattenSchema`, `concatSchema`, `coverage`, `scanAscii`, `scanRemarks` |
+| Schema | `wireSchema`, `parseSchema`, `attachRemarks`, `format`, `formatWithOptions`, `check`, `resolve`, `flattenSchema`, `concatSchema`, `coverage`, `scanAscii`, `scanRemarks` |
+| Session | `IncrementalSession` (class: `applyEdit`, `wire`, `close`) |
 | Interop & schema compare | `xsdXml`, `jsonSchema`, `owl`, `interfaceDot`, `schemaCompare`, `schemaPatch` |
 | Population & P28 | `parsePopulation`, `validatePopulation`, `parsePopulationRecovering`, `roundTripPopulation`, `populationWireJson`, `diffPopulation`, `typePopulation`, `validatePopulationSemantic`, `uosXml`, `uosParse`, `documentParse`, `xref` |
 | Evaluator | `evalExpression`, `evalCall`, `evalRulesCheck`, `evalPopulationCheck`, `evalBuiltin` |
@@ -66,6 +68,17 @@ Input-shape notes: `xsdXml`, `jsonSchema`, `owl`, `evalCall`,
 the gate population encoding (`GatePopulation`, the shape `uosParse`
 returns); `interfaceDot` takes a repository wire (resolve it first so
 interface targets carry names).
+
+`formatWithOptions(wire, noRemarks, keepUntaggedRemarks)` adds the
+formatter's `keep_untagged_remarks` pair: with `noRemarks` set,
+`keepUntaggedRemarks` keeps the source's own `--` comments while
+stripping the tagged annotation blocks (`format(wire, noRemarks)` equals
+`keepUntaggedRemarks` false). `IncrementalSession` wraps the wasm
+`Session` class: `applyEdit(startByte, endByte, replacement)` replaces
+the byte span and returns `{ ok: true }` or `{ ok: false, error }`,
+`wire()` returns the model wire or throws when the session holds no tree
+after a failed edit, and `close()` releases the Rust session (every
+method throws after close).
 
 `concatSchema` reads the schema files named by the wire from the host
 filesystem; when the host rejects the read (wasm32 has no filesystem)
