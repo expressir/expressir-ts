@@ -1,6 +1,24 @@
 /* tslint:disable */
 /* eslint-disable */
 
+/**
+ * An incremental parse session over one EXPRESS source
+ * (expressir-rs#301). `new Session(source)` parses the source
+ * (throws on an unparsable source); `apply_edit(start_byte,
+ * end_byte, replacement)` replaces the byte span and returns the
+ * result JSON (`{"ok":true}` / `{"ok":false,"error":"..."}`);
+ * `wire()` returns the current model wire JSON (`source.exp`).
+ * Release it with the generated `free()` (Rust drops the session
+ * state; wasm32 runs the incremental walker).
+ */
+export class Session {
+    free(): void;
+    [Symbol.dispose](): void;
+    apply_edit(start_byte: number, end_byte: number, replacement: string): string;
+    constructor(source: string);
+    wire(): string;
+}
+
 export function attach_remarks(wire_json: string, source: string, annotations: boolean): string;
 
 export function check(wire_json: string, dialect?: string | null): string;
@@ -26,6 +44,8 @@ export function eval_rules_check(schema_json: string, population_json: string): 
 export function flatten_schema(repository_wire: string, root_id: string, longform_name: string): string;
 
 export function format(wire_json: string, no_remarks: boolean): string;
+
+export function format_with_options(wire_json: string, no_remarks: boolean, keep_untagged_remarks: boolean): string;
 
 export function interface_dot(repository_json: string, root_schema: number, options_json?: string | null): string;
 
