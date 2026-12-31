@@ -1,2 +1,2 @@
-420128980d0dff2e709d048c8cefbe56d592c9c7
+f4ccc0324ea8bf988dc0056f55de33b618ec839c
 built with: wasm-pack build --target=nodejs (from expressir-rs)

@@ -11,15 +11,33 @@ export function coverage(wire_json: string, skip_types_json: string): string;
 
 export function diff_population(base: string, revised: string): string;
 
+export function document_parse(xml: string): string;
+
+export function eval_builtin(name: string, arguments_json: string): string;
+
+export function eval_call(schema_json: string, name: string, arguments_json: string): string;
+
+export function eval_expression(expression_json: string, variables_json: string): string;
+
+export function eval_population_check(schema_json: string, population_json: string): string;
+
+export function eval_rules_check(schema_json: string, population_json: string): string;
+
 export function flatten_schema(repository_wire: string, root_id: string, longform_name: string): string;
 
 export function format(wire_json: string, no_remarks: boolean): string;
+
+export function interface_dot(repository_json: string, root_schema: number, options_json?: string | null): string;
+
+export function json_schema(schema_json: string): string;
 
 export function lsp_inventory(source: string): string;
 
 export function lsp_rename_edits(source: string, path: string): string;
 
 export function lsp_symbols(source: string): string;
+
+export function owl(schema_json: string, base_iri?: string | null): string;
 
 export function parse_population(source: string): string;
 
@@ -35,7 +53,15 @@ export function round_trip_population(source: string): string;
 
 export function scan_ascii(source: string, check_remarks: boolean): string;
 
+export function scan_remarks(source: string, annotations: boolean): string;
+
+export function schema_compare(base_json: string, revised_json: string): string;
+
+export function schema_patch(base_json: string, deltas_json: string): string;
+
 export function type_population(schema_wire: string, schema_index: number, source: string): string;
+
+export function uos_parse(xml: string, schema_json: string): string;
 
 export function uos_xml(population_json: string, schema_json: string, options_json: string): string;
 
