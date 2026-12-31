@@ -1,11 +1,14 @@
 # expressir-ts
 
 TypeScript/wasm runtime for [Expressir](https://github.com/expressir/expressir):
-EXPRESS schema parse, remark attach, format, check and resolve; the
-ISO 10303-21 population (parse, validate, recovery, round trip, diff,
+EXPRESS schema parse, remark attach and scan, format, check and resolve;
+the ISO 10303-21 population (parse, validate, recovery, round trip, diff,
 tagged-value wire, typing, clause 12 semantic validation); SHTOLO
-flatten and concat; coverage; the XSD and ISO 10303-28 uos writers;
-the cross-reference report; ASCII scan; and the LSP document rows —
+flatten and concat; coverage; the XSD, ISO 10303-28 uos and JSON Schema
+writers; OWL 2 Turtle and interface GraphViz DOT; the P28 uos/document
+readers; the evaluator (expressions, function calls, WHERE rules,
+population checks, builtins); schema compare and patch; the
+cross-reference report; ASCII scan; and the LSP document rows —
 the [expressir-rs](https://github.com/expressir/expressir-rs) core
 compiled to wasm, the same engine the ruby, rust, C, and python tiers
 use.
@@ -43,24 +46,32 @@ consume, the same shape the C ABI's `expr_parse_schema` returns);
 
 ## Exported surface
 
-All 24 exports of the vendored wasm build (expressir-rs v2.5.29) are
+All 37 exports of the vendored wasm build (expressir-rs v2.5.32) are
 wrapped:
 
 | Area | Functions |
 |---|---|
-| Schema | `wireSchema`, `parseSchema`, `attachRemarks`, `format`, `check`, `resolve`, `flattenSchema`, `concatSchema`, `coverage`, `scanAscii`, `xsdXml` |
-| Population | `parsePopulation`, `validatePopulation`, `parsePopulationRecovering`, `roundTripPopulation`, `populationWireJson`, `diffPopulation`, `typePopulation`, `validatePopulationSemantic`, `uosXml`, `xref` |
+| Schema | `wireSchema`, `parseSchema`, `attachRemarks`, `format`, `check`, `resolve`, `flattenSchema`, `concatSchema`, `coverage`, `scanAscii`, `scanRemarks` |
+| Interop & schema compare | `xsdXml`, `jsonSchema`, `owl`, `interfaceDot`, `schemaCompare`, `schemaPatch` |
+| Population & P28 | `parsePopulation`, `validatePopulation`, `parsePopulationRecovering`, `roundTripPopulation`, `populationWireJson`, `diffPopulation`, `typePopulation`, `validatePopulationSemantic`, `uosXml`, `uosParse`, `documentParse`, `xref` |
+| Evaluator | `evalExpression`, `evalCall`, `evalRulesCheck`, `evalPopulationCheck`, `evalBuiltin` |
 | LSP | `lspSymbols`, `lspInventory`, `lspRenameEdits` |
 
-Input-shape notes: `xsdXml` and `uosXml` take a single schema wire
+Input-shape notes: `xsdXml`, `jsonSchema`, `owl`, `evalCall`,
+`evalRulesCheck`, `evalPopulationCheck`, `schemaCompare`,
+`schemaPatch` and `uosParse` take a single schema node
 (`wireSchema(...).schemas[0]`); `coverage` takes an attached wire
 (`attachRemarks` first); `uosXml` takes the population wire from
-`populationWireJson`.
+`populationWireJson`; `evalRulesCheck` and `evalPopulationCheck` take
+the gate population encoding (`GatePopulation`, the shape `uosParse`
+returns); `interfaceDot` takes a repository wire (resolve it first so
+interface targets carry names).
 
 `concatSchema` reads the schema files named by the wire from the host
-filesystem; wasm32 has no filesystem, so file-backed closures reject
-with the platform's unsupported error until the inline-source fallback
-lands (see the Rust follow-up in the parity doc).
+filesystem; when the host rejects the read (wasm32 has no filesystem)
+the engine embeds the schema's wire-carried `source` instead. A hand-
+built wire with `file` entries and no `source` still rejects with the
+engine error.
 
 The audit against the Ruby core (`Expressir::Core`) and the remaining
 gaps that need new Rust/wasm exports are recorded in

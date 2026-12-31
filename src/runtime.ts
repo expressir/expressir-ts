@@ -1,12 +1,15 @@
 //! The Expressir wasm runtime for TypeScript: the vendored
 //! expressir-rs wasm build (vendor/expressir-wasm/BUILT_FROM pins it)
 //! exposes the engine operations over the model-hash wire JSON and the
-//! Part 21 exchange structure — schema parse, remark attach, format,
-//! check, resolve, population parse/validate/round-trip/type/semantic
-//! validation, diff, SHTOLO/expand, interop writers (XSD, UOS), the
-//! checker, coverage, ASCII scan, and the LSP document rows. JSON in,
-//! JSON out. No EXPRESS code lives in this package; the engine build
-//! is the contract.
+//! Part 21 exchange structure — schema parse, remark attach and scan,
+//! format, check, resolve, population parse/validate/round-trip/type/
+//! semantic validation, diff, SHTOLO/expand, the P28 uos/document
+//! readers, interop writers (XSD, UOS, JSON Schema, OWL, interface
+//! DOT), the evaluator (expressions, calls, WHERE rules, population
+//! checks, builtins), schema compare/patch, the checker, coverage,
+//! ASCII scan, and the LSP document rows. JSON in, JSON out. No
+//! EXPRESS code lives in this package; the engine build is the
+//! contract.
 
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
@@ -38,6 +41,23 @@ interface WasmExpressir {
   lsp_symbols(source: string): string;
   lsp_inventory(source: string): string;
   lsp_rename_edits(source: string, path: string): string;
+  scan_remarks(source: string, annotations: boolean): string;
+  uos_parse(xml: string, schema_json: string): string;
+  document_parse(xml: string): string;
+  json_schema(schema_json: string): string;
+  owl(schema_json: string, base_iri: string | null): string;
+  interface_dot(
+    repository_json: string,
+    root_schema: number,
+    options_json: string | null,
+  ): string;
+  eval_expression(expression_json: string, variables_json: string): string;
+  eval_call(schema_json: string, name: string, arguments_json: string): string;
+  eval_rules_check(schema_json: string, population_json: string): string;
+  eval_population_check(schema_json: string, population_json: string): string;
+  eval_builtin(name: string, arguments_json: string): string;
+  schema_compare(base_json: string, revised_json: string): string;
+  schema_patch(base_json: string, deltas_json: string): string;
 }
 
 export interface PopulationRecord {
@@ -277,11 +297,11 @@ export function diffPopulation(base: string, revised: string): PopulationDiff {
   return parseJson(wasm().diff_population(base, revised), "population diff");
 }
 
-function schemaIndexOf(schemaIndex: number): number {
-  if (!Number.isInteger(schemaIndex) || schemaIndex < 0) {
-    throw new RangeError(`schemaIndex must be a non-negative integer, got ${schemaIndex}`);
+function nonNegativeIndex(index: number, name: string): number {
+  if (!Number.isInteger(index) || index < 0) {
+    throw new RangeError(`${name} must be a non-negative integer, got ${index}`);
   }
-  return schemaIndex;
+  return index;
 }
 
 export interface TypingResult {
@@ -304,7 +324,7 @@ export function typePopulation(
   source: string,
 ): TypingReport {
   return parseJson(
-    wasm().type_population(wireJsonOf(schemaWire), schemaIndexOf(schemaIndex), source),
+    wasm().type_population(wireJsonOf(schemaWire), nonNegativeIndex(schemaIndex, "schemaIndex"), source),
     "typing report",
   );
 }
@@ -329,7 +349,7 @@ export function validatePopulationSemantic(
   source: string,
 ): SemanticReport {
   return parseJson(
-    wasm().validate_population_semantic(wireJsonOf(schemaWire), schemaIndexOf(schemaIndex), source),
+    wasm().validate_population_semantic(wireJsonOf(schemaWire), nonNegativeIndex(schemaIndex, "schemaIndex"), source),
     "semantic report",
   );
 }
@@ -446,4 +466,290 @@ export interface RenameEdit {
  * by byte position. */
 export function lspRenameEdits(source: string, path: string): RenameEdit[] {
   return parseJson(wasm().lsp_rename_edits(source, path), "rename edits");
+}
+
+/** One scanned remark row — the Ruby `RemarkScanner::Remark`
+ * serialization: byte offsets, 1-based line, text, optional tag, and
+ * the format (`tail`, `embedded`, or in annotations mode
+ * `tail_annotation` / `embedded_annotation`). */
+export interface RemarkUnit {
+  position: number;
+  end_position: number;
+  line: number;
+  text: string;
+  tag: string | null;
+  format: "tail" | "embedded" | "tail_annotation" | "embedded_annotation";
+}
+
+/** Scans an EXPRESS source for remarks; `annotations` enables the
+ * EXPRESSdoc annotation forms (`---`, `(**`). */
+export function scanRemarks(source: string, annotations = false): RemarkUnit[] {
+  return parseJson(wasm().scan_remarks(source, annotations), "remark rows");
+}
+
+/** One gate-encoded population record: the entity keyword and its
+ * positional attribute values in the evaluator's gate encoding
+ * (`{ number }`, `{ ref }`, `{ enum }`, `{ binary }`, `{ bool }`,
+ * `{ const }`, `{ typed }`, `{ list }`, or a plain string). */
+export interface GateRecord {
+  keyword: string;
+  params: unknown[];
+}
+
+/** One gate-encoded population instance. */
+export interface GateInstance {
+  id: number;
+  records: GateRecord[];
+}
+
+/** One population mutation carried alongside the gate encoding. */
+export interface GateMutation {
+  target: number;
+  index: number;
+  value: unknown;
+}
+
+/** The population gate encoding the evaluator lanes consume
+ * (`eval_rules::GatePopulation`), also the result of the clause 9 uos
+ * reader. */
+export interface GatePopulation {
+  instances: GateInstance[];
+  mutations?: GateMutation[];
+}
+
+/** Parses a clause 9 uos document against a single schema node
+ * (`wireSchema(source).schemas[0]`, not the full ExpFile wire) into
+ * the gate population encoding (the Ruby `P28::Uos.parse`). */
+export function uosParse(
+  xml: string,
+  schema: Record<string, unknown> | string,
+): GatePopulation {
+  return parseJson(wasm().uos_parse(xml, wireJsonOf(schema)), "uos population");
+}
+
+/** One `<express>` element of an iso_10303_28 envelope. */
+export interface ExpressElement {
+  id: string;
+  schema_name: string;
+  source: string;
+}
+
+/** The parsed iso_10303_28 envelope: its express elements and the
+ * per-uos populations keyed by the express id the uos references. */
+export interface ParsedDocument {
+  express: ExpressElement[];
+  units: Record<string, GatePopulation>;
+}
+
+/** Parses an iso_10303_28 envelope (the Ruby `P28::Document.parse`):
+ * the express elements (with their source) and the per-uos
+ * populations keyed by express id. */
+export function documentParse(xml: string): ParsedDocument {
+  return parseJson(wasm().document_parse(xml), "parsed document");
+}
+
+/** The JSON Schema 2020-12 document for one schema node (the Ruby
+ * `Interop::JsonSchema`): `$schema`, `$id`, `title`, `$defs` and the
+ * root `anyOf` over the schema's entities. */
+export interface JsonSchemaDocument {
+  $schema: string;
+  $id: string;
+  title: string;
+  $defs: Record<string, unknown>;
+  anyOf?: Record<string, unknown>[];
+  [key: string]: unknown;
+}
+
+/** Renders a single schema node (`wireSchema(source).schemas[0]`) as a
+ * JSON Schema 2020-12 document. */
+export function jsonSchema(
+  schema: Record<string, unknown> | string,
+): JsonSchemaDocument {
+  return parseJson(wasm().json_schema(wireJsonOf(schema)), "JSON Schema document");
+}
+
+/** Renders a single schema node (`wireSchema(source).schemas[0]`) as
+ * OWL 2 Turtle (the Ruby `Interop::Owl`); `baseIri` null or empty
+ * selects `https://expressir.org/owl/{schema.id}#`. */
+export function owl(
+  schema: Record<string, unknown> | string,
+  baseIri: string | null = null,
+): string {
+  return wasm().owl(wireJsonOf(schema), baseIri);
+}
+
+/** The interface-dot options (the Ruby `InterfaceDot` defaults for any
+ * field left out: `iface` "both", `uf_color` "blue", `rf_color`
+ * "green", `depth` null, `prune` [] and the engine version). */
+export interface InterfaceDotOptions {
+  iface?: "both" | "use" | "ref";
+  uf_color?: string;
+  rf_color?: string;
+  depth?: number | null;
+  prune?: string[];
+  version?: string;
+}
+
+/** Renders the interface dependency GraphViz DOT text (the Ruby
+ * `Express::InterfaceDot`) over a repository wire (`{ schemas: [...] }`
+ * or a full ExpFile wire — resolve it first so interface targets carry
+ * names). `rootSchema` is the 0-based index of the root schema in the
+ * wire's `schemas`; `options` null selects the Ruby defaults. */
+export function interfaceDot(
+  repository: Record<string, unknown> | string,
+  rootSchema: number,
+  options: InterfaceDotOptions | string | null = null,
+): string {
+  return wasm().interface_dot(
+    wireJsonOf(repository),
+    nonNegativeIndex(rootSchema, "rootSchema"),
+    options === null ? null : wireJsonOf(options),
+  );
+}
+
+/** The evaluator's gate JSON encoding of a value (`eval::value_to_json`):
+ * a JSON number for INTEGER/REAL, a string for STRING and the `"#id"`
+ * instance tag, or one of the tagged forms (`logical`, `enum`,
+ * `binary`, `indeterminate`, `nil` for a bare RETURN from `evalCall`,
+ * and `aggregate`). */
+export type EvalValue =
+  | string
+  | number
+  | { logical: "TRUE" | "FALSE" | "UNKNOWN" }
+  | { enum: string }
+  | { binary: string }
+  | { indeterminate: true }
+  | { nil: true }
+  | { aggregate: { kind: "list" | "set" | "bag"; elements: EvalValue[] } };
+
+/** Evaluates one expression wire node against a gate-encoded variable
+ * map (`name -> value`, the `EvalValue` encoding; defaults to empty).
+ * Returns the gate-encoded result. */
+export function evalExpression(
+  expression: Record<string, unknown> | string,
+  variables: Record<string, EvalValue> | string = {},
+): EvalValue {
+  return parseJson(
+    wasm().eval_expression(wireJsonOf(expression), wireJsonOf(variables)),
+    "evaluation result",
+  );
+}
+
+/** Calls a schema function by name over a single schema node
+ * (`wireSchema(source).schemas[0]`), falling through to the builtin
+ * table; `args` are gate-encoded argument values (`EvalValue[]`).
+ * Returns the gate-encoded result (a bare RETURN encodes as
+ * `{ nil: true }`). */
+export function evalCall(
+  schema: Record<string, unknown> | string,
+  name: string,
+  args: EvalValue[] | string = [],
+): EvalValue {
+  return parseJson(
+    wasm().eval_call(wireJsonOf(schema), name, wireJsonOf(args)),
+    "evaluation result",
+  );
+}
+
+/** One WHERE-rule result: `status` is `pass`, `fail`, `unknown` or
+ * `error`; `message` names the failing `#instance: entity.rule` (or
+ * the error text) and is null otherwise. */
+export interface RuleResult {
+  instance: string;
+  rule_id: string;
+  status: "pass" | "fail" | "unknown" | "error";
+  message: string | null;
+}
+
+/** The WHERE-rule check report (`Eval::Rules`). */
+export interface RulesCheckReport {
+  results: RuleResult[];
+}
+
+/** Checks a population's WHERE rules against a single schema node
+ * (`wireSchema(source).schemas[0]`); the population is the gate
+ * population encoding (`GatePopulation`, as `uosParse` returns). */
+export function evalRulesCheck(
+  schema: Record<string, unknown> | string,
+  population: GatePopulation | string,
+): RulesCheckReport {
+  return parseJson(
+    wasm().eval_rules_check(wireJsonOf(schema), wireJsonOf(population)),
+    "rules check report",
+  );
+}
+
+/** One population-scale finding: a WHERE, UNIQUE or global rule
+ * violation. */
+export interface PopulationFinding {
+  kind: "where" | "unique" | "global";
+  instance: string | null;
+  rule_id: string;
+  message: string;
+}
+
+/** The population-scale check report (`Eval::Population`). */
+export interface PopulationCheckReport {
+  findings: PopulationFinding[];
+}
+
+/** Checks a population at population scale against a single schema
+ * node: WHERE rules, UNIQUE constraints and global rules. The
+ * population is the gate population encoding (`GatePopulation`). */
+export function evalPopulationCheck(
+  schema: Record<string, unknown> | string,
+  population: GatePopulation | string,
+): PopulationCheckReport {
+  return parseJson(
+    wasm().eval_population_check(wireJsonOf(schema), wireJsonOf(population)),
+    "population check report",
+  );
+}
+
+/** Calls one evaluator builtin by name over gate-encoded arguments
+ * (`EvalValue[]`), e.g. `evalBuiltin("ABS", [-5])` -> `5`. */
+export function evalBuiltin(
+  name: string,
+  args: EvalValue[] | string = [],
+): EvalValue {
+  return parseJson(wasm().eval_builtin(name, wireJsonOf(args)), "evaluation result");
+}
+
+/** One structural schema delta: `op` is `added`, `removed` or
+ * `changed`, `path` is the canonical `schema.item[.attribute]` path,
+ * and `node` is the added/changed node or null for a removal. */
+export interface SchemaDelta {
+  op: "added" | "removed" | "changed";
+  path: string;
+  node: Record<string, unknown> | null;
+}
+
+/** The schema-compare result envelope, which `schemaPatch` consumes. */
+export interface SchemaDeltas {
+  deltas: SchemaDelta[];
+}
+
+/** Compares two schema nodes (the Ruby `Express::SchemaCompare`):
+ * returns the delta sequence envelope (`{ deltas }`). */
+export function schemaCompare(
+  base: Record<string, unknown> | string,
+  revised: Record<string, unknown> | string,
+): SchemaDeltas {
+  return parseJson(
+    wasm().schema_compare(wireJsonOf(base), wireJsonOf(revised)),
+    "schema deltas",
+  );
+}
+
+/** Applies a delta sequence (the `schemaCompare` output envelope) to a
+ * base schema node and returns the revised schema node (the Ruby
+ * `Express::SchemaPatch`). */
+export function schemaPatch(
+  base: Record<string, unknown> | string,
+  deltas: SchemaDeltas | string,
+): Record<string, unknown> {
+  return parseJson(
+    wasm().schema_patch(wireJsonOf(base), wireJsonOf(deltas)),
+    "patched schema",
+  );
 }

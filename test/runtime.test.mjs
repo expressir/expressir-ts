@@ -25,6 +25,19 @@ import {
   lspSymbols,
   lspInventory,
   lspRenameEdits,
+  scanRemarks,
+  uosParse,
+  documentParse,
+  jsonSchema,
+  owl,
+  interfaceDot,
+  evalExpression,
+  evalCall,
+  evalRulesCheck,
+  evalPopulationCheck,
+  evalBuiltin,
+  schemaCompare,
+  schemaPatch,
 } from "../dist/runtime.js";
 
 const SCHEMA =
@@ -303,4 +316,347 @@ test("lspRenameEdits covers the declaration and its references", () => {
   );
   assert.ok(edits.every((e) => e.sel_len === 4));
   assert.deepEqual(lspRenameEdits(REF_SCHEMA, "document.exp.demo.missing"), []);
+});
+
+test("scanRemarks returns the remark rows and the annotation forms", () => {
+  const source = [
+    "SCHEMA demo;",
+    '  (*"demo.e" the note *)',
+    "  -- a tail remark",
+    "END_SCHEMA;",
+    "",
+  ].join("\n");
+  const rows = scanRemarks(source);
+  assert.deepEqual(
+    rows.map((r) => [r.format, r.tag, r.text, r.line]),
+    [
+      ["embedded", "demo.e", "the note", 2],
+      ["tail", null, "a tail remark", 3],
+    ],
+  );
+  assert.equal(
+    source.slice(rows[0].position, rows[0].end_position),
+    '(*"demo.e" the note *)',
+  );
+  assert.equal(
+    source.slice(rows[1].position, rows[1].end_position),
+    "-- a tail remark",
+  );
+
+  const annotated = scanRemarks(
+    "SCHEMA demo;\n  --- a schema annotation\nEND_SCHEMA;\n",
+    true,
+  );
+  assert.equal(annotated.length, 1);
+  assert.equal(annotated[0].format, "tail_annotation");
+  assert.equal(annotated[0].text, "a schema annotation");
+  assert.equal(annotated[0].tag, null);
+});
+
+test("uosParse reads a clause 9 uos document against a schema node", () => {
+  const source =
+    "SCHEMA demo;\n  ENTITY thing;\n    label : STRING;\n  END_ENTITY;\nEND_SCHEMA;\n";
+  const schema = wireSchema(source).schemas[0];
+  const uos =
+    '<ep:uos id="uos01" express="demo" xmlns:ep="URN:demo">' +
+    '<ep:thing id="id1"><Label>gadget</Label></ep:thing>' +
+    "</ep:uos>";
+  const population = uosParse(uos, schema);
+  assert.deepEqual(population.instances, [
+    { id: 1, records: [{ keyword: "THING", params: ["gadget"] }] },
+  ]);
+  assert.throws(() => uosParse("<wrong_root/>", schema), /not a uos document/);
+});
+
+test("documentParse reads an iso_10303_28 envelope", () => {
+  const inline =
+    "SCHEMA demo; ENTITY thing; label : STRING; END_ENTITY; END_SCHEMA;";
+  const xml =
+    "<iso_10303_28>" +
+    `<express id="x1" schema_name="demo">${inline}</express>` +
+    '<uos schema="x1"><thing id="id1"><Label>gadget</Label></thing></uos>' +
+    "</iso_10303_28>";
+  const document = documentParse(xml);
+  assert.deepEqual(document.express, [
+    { id: "x1", schema_name: "demo", source: inline },
+  ]);
+  assert.deepEqual(document.units.x1.instances, [
+    { id: 1, records: [{ keyword: "THING", params: ["gadget"] }] },
+  ]);
+  assert.throws(
+    () => documentParse("<wrong_root/>"),
+    /not an iso_10303_28 document/,
+  );
+});
+
+test("jsonSchema renders a JSON Schema 2020-12 document from a schema node", () => {
+  const source = [
+    "SCHEMA demo;",
+    "  TYPE color = ENUMERATION OF (red, green);",
+    "  END_TYPE;",
+    "  ENTITY thing;",
+    "    label : STRING;",
+    "    tint : color;",
+    "  END_ENTITY;",
+    "END_SCHEMA;",
+    "",
+  ].join("\n");
+  const document = jsonSchema(wireSchema(source).schemas[0]);
+  assert.equal(
+    document.$schema,
+    "https://json-schema.org/draft/2020-12/schema",
+  );
+  assert.equal(document.$id, "https://expressir.org/json-schema/demo");
+  assert.equal(document.title, "demo");
+  assert.deepEqual(document.$defs.color, {
+    type: "string",
+    enum: ["red", "green"],
+  });
+  assert.equal(document.$defs.thing.type, "object");
+  assert.equal(document.$defs.thing.properties.label.type, "string");
+  assert.deepEqual(document.anyOf, [{ $ref: "#/$defs/thing" }]);
+  assert.throws(() => jsonSchema("{not json"), /schema json/);
+});
+
+test("owl renders OWL 2 Turtle with the default and an explicit base IRI", () => {
+  const source =
+    "SCHEMA demo;\n  ENTITY thing;\n    label : STRING;\n  END_ENTITY;\nEND_SCHEMA;\n";
+  const schema = wireSchema(source).schemas[0];
+  const turtle = owl(schema);
+  assert.ok(turtle.startsWith("@prefix ex: <https://expressir.org/owl/demo#> ."));
+  assert.ok(turtle.includes("ex:thing"));
+  const custom = owl(schema, "https://example.org/x#");
+  assert.ok(custom.startsWith("@prefix ex: <https://example.org/x#> ."));
+  assert.throws(() => owl("{not json"), /schema json/);
+});
+
+test("interfaceDot renders the interface dependency graph", () => {
+  const two = [
+    "SCHEMA base; ENTITY b; END_ENTITY; END_SCHEMA;",
+    "SCHEMA user_schema; USE FROM base; ENTITY u; END_ENTITY; END_SCHEMA;",
+    "",
+  ].join("\n");
+  const resolved = resolve(wireSchema(two));
+  const dot = interfaceDot(resolved, 1);
+  assert.match(dot, /^\/\/ -\*- Mode: Dot -\*-/);
+  assert.match(dot, /\/\/    \d+\.\d+\.\d+\n/);
+  assert.ok(dot.includes("digraph interfaces {"));
+  assert.ok(dot.includes("edge [color=blue];"));
+  assert.ok(dot.includes("edge [color=green];"));
+  assert.ok(dot.includes("user_schema -> base [arrowhead=normal];"));
+
+  const useOnly = interfaceDot(resolved, 1, {
+    iface: "use",
+    uf_color: "red",
+    version: "9.9.9",
+  });
+  assert.ok(useOnly.includes("//    9.9.9\n"));
+  assert.ok(useOnly.includes("edge [color=red];"));
+  assert.ok(!useOnly.includes("edge [color=green];"));
+
+  assert.throws(
+    () => interfaceDot(resolved, 1, { iface: "sideways" }),
+    /iface/,
+  );
+  assert.throws(() => interfaceDot(resolved, -1), RangeError);
+  assert.throws(() => interfaceDot("not json", 0), /repository json/);
+});
+
+test("evalExpression evaluates expression nodes against a gate variable map", () => {
+  const integer = (value) => ({
+    _class: "Expressir::Model::Literals::Integer",
+    value: String(value),
+  });
+  const binary = (operator, operand1, operand2) => ({
+    _class: "Expressir::Model::Expressions::BinaryExpression",
+    operator,
+    operand1,
+    operand2,
+  });
+  assert.equal(evalExpression(binary("ADDITION", integer(3), integer(4))), 7);
+  const variable = {
+    _class: "Expressir::Model::References::SimpleReference",
+    id: "x",
+  };
+  assert.equal(
+    evalExpression(binary("ADDITION", variable, integer(2)), { x: 5 }),
+    7,
+  );
+  assert.deepEqual(
+    evalExpression(binary("LESS_THAN", integer(3), integer(4))),
+    { logical: "TRUE" },
+  );
+  assert.throws(
+    () => evalExpression(binary("ADDITION", variable, integer(2))),
+    /unbound identifier 'x'/,
+  );
+});
+
+test("evalCall calls schema functions and falls through to builtins", () => {
+  const source = [
+    "SCHEMA demo;",
+    "  FUNCTION add(a : INTEGER; b : INTEGER) : INTEGER;",
+    "    RETURN (a + b);",
+    "  END_FUNCTION;",
+    "END_SCHEMA;",
+    "",
+  ].join("\n");
+  const schema = wireSchema(source).schemas[0];
+  assert.equal(evalCall(schema, "add", [3, 4]), 7);
+  assert.equal(evalCall(schema, "ABS", [-5]), 5);
+  assert.throws(() => evalCall(schema, "mystery_fn", [1]), /MYSTERY_FN/);
+});
+
+test("evalRulesCheck checks a population's WHERE rules", () => {
+  const source = [
+    "SCHEMA eval_rules_gate;",
+    "  ENTITY base;",
+    "    code : INTEGER;",
+    "  END_ENTITY;",
+    "  ENTITY node SUBTYPE OF (base);",
+    "    label : STRING;",
+    "  WHERE",
+    "    named : label <> '';",
+    "    check_code : code > 0;",
+    "  END_ENTITY;",
+    "END_SCHEMA;",
+    "",
+  ].join("\n");
+  const schema = wireSchema(source).schemas[0];
+  const population = {
+    instances: [
+      { id: 1, records: [{ keyword: "NODE", params: [{ number: "5" }, "a"] }] },
+      { id: 2, records: [{ keyword: "NODE", params: [{ number: "0" }, ""] }] },
+    ],
+  };
+  const report = evalRulesCheck(schema, population);
+  assert.deepEqual(report.results, [
+    { instance: "#1", rule_id: "named", status: "pass", message: null },
+    { instance: "#1", rule_id: "check_code", status: "pass", message: null },
+    {
+      instance: "#2",
+      rule_id: "named",
+      status: "fail",
+      message: "#2: node.named",
+    },
+    {
+      instance: "#2",
+      rule_id: "check_code",
+      status: "fail",
+      message: "#2: node.check_code",
+    },
+  ]);
+  assert.throws(() => evalRulesCheck(schema, "{}"), /population json/);
+});
+
+test("evalPopulationCheck reports population-scale findings", () => {
+  const source = [
+    "SCHEMA pop_demo;",
+    "  ENTITY base ABSTRACT SUPERTYPE;",
+    "    code : INTEGER;",
+    "  END_ENTITY;",
+    "  ENTITY material SUBTYPE OF (base);",
+    "    UNIQUE u1 : code;",
+    "    WHERE nonneg : code >= 0;",
+    "  END_ENTITY;",
+    "  ENTITY special SUBTYPE OF (material);",
+    "  END_ENTITY;",
+    "  ENTITY document SUBTYPE OF (base);",
+    "    text : STRING;",
+    "  END_ENTITY;",
+    "END_SCHEMA;",
+    "",
+  ].join("\n");
+  const schema = wireSchema(source).schemas[0];
+  const duplicate = {
+    instances: [
+      {
+        id: 1,
+        records: [{ keyword: "MATERIAL", params: [{ number: "9" }] }],
+      },
+      {
+        id: 2,
+        records: [{ keyword: "SPECIAL", params: [{ number: "9" }] }],
+      },
+    ],
+  };
+  const report = evalPopulationCheck(schema, duplicate);
+  assert.deepEqual(report.findings, [
+    {
+      kind: "unique",
+      instance: "#2",
+      rule_id: "u1",
+      message: "#2: UNIQUE 'u1' duplicates #1 (9.2.2.1)",
+    },
+  ]);
+  const clean = {
+    instances: [
+      {
+        id: 1,
+        records: [{ keyword: "MATERIAL", params: [{ number: "5" }] }],
+      },
+    ],
+  };
+  assert.deepEqual(evalPopulationCheck(schema, clean), { findings: [] });
+  assert.throws(() => evalPopulationCheck(schema, "not json"), /population json/);
+});
+
+test("evalBuiltin evaluates builtins in the gate encoding", () => {
+  assert.equal(evalBuiltin("ABS", [-5]), 5);
+  assert.deepEqual(evalBuiltin("ODD", [7]), { logical: "TRUE" });
+  assert.throws(() => evalBuiltin("NO_SUCH_BUILTIN", [1]), /NO_SUCH_BUILTIN/);
+  assert.throws(() => evalBuiltin("ABS", "not json"), /arguments json/);
+});
+
+const COMPARE_BASE =
+  "SCHEMA demo;\n  ENTITY part;\n    name : STRING;\n  END_ENTITY;\nEND_SCHEMA;\n";
+const COMPARE_REVISED =
+  "SCHEMA demo;\n  ENTITY part;\n    name : STRING;\n    code : INTEGER;\n  END_ENTITY;\n  ENTITY bundle;\n  END_ENTITY;\nEND_SCHEMA;\n";
+
+test("schemaCompare diffs two schema nodes into the delta envelope", () => {
+  const base = wireSchema(COMPARE_BASE).schemas[0];
+  const revised = wireSchema(COMPARE_REVISED).schemas[0];
+  const { deltas } = schemaCompare(base, revised);
+  assert.deepEqual(
+    deltas.map((d) => [d.op, d.path]),
+    [
+      ["added", "demo.bundle"],
+      ["changed", "demo.part"],
+      ["added", "demo.part.code"],
+    ],
+  );
+  assert.equal(deltas[0].node.id, "bundle");
+  assert.equal(deltas[2].node.id, "code");
+
+  const removed = schemaCompare(revised, base);
+  assert.deepEqual(
+    removed.deltas.map((d) => [d.op, d.path]),
+    [
+      ["removed", "demo.bundle"],
+      ["changed", "demo.part"],
+      ["removed", "demo.part.code"],
+    ],
+  );
+  assert.equal(removed.deltas[0].node, null);
+  assert.equal(removed.deltas[1].node.id, "part");
+  assert.equal(removed.deltas[2].node, null);
+  assert.throws(() => schemaCompare("not json", revised), /base json/);
+});
+
+test("schemaPatch applies the compare envelope to the base schema", () => {
+  const base = wireSchema(COMPARE_BASE).schemas[0];
+  const revised = wireSchema(COMPARE_REVISED).schemas[0];
+  const patched = schemaPatch(base, schemaCompare(base, revised));
+  assert.equal(patched.id, "demo");
+  assert.deepEqual(
+    patched.entities.map((entity) => entity.id),
+    ["part", "bundle"],
+  );
+  const part = patched.entities.find((entity) => entity.id === "part");
+  assert.deepEqual(
+    part.attributes.map((attribute) => attribute.id),
+    ["name", "code"],
+  );
+  assert.deepEqual(schemaPatch(base, schemaCompare(base, base)), base);
+  assert.throws(() => schemaPatch(base, "not json"), /deltas json/);
 });
