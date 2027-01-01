@@ -1,0 +1,111 @@
+@prefix ex: <https://example.org/x#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:representation_itemShape a sh:NodeShape ;
+    sh:targetClass ex:representation_item ;
+    sh:property [
+        sh:path ex:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:display_name ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "EXPRESS DERIVED"
+    ] .
+ex:representationShape a sh:NodeShape ;
+    sh:targetClass ex:representation ;
+    sh:property [
+        sh:path ex:representation_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:items ;
+        sh:class ex:representation_item ;
+        sh:minCount 1
+    ] .
+ex:productShape a sh:NodeShape ;
+    sh:targetClass ex:product ;
+    sh:property [
+        sh:path ex:product_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:product_definitionShape a sh:NodeShape ;
+    sh:targetClass ex:product_definition ;
+    sh:property [
+        sh:path ex:definition_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:described_product ;
+        sh:class ex:product ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:shape ;
+        sh:class ex:representation ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] ;
+    sh:property [
+        sh:path [ sh:inversePath ex:related ] ;
+        sh:class ex:product_definition_relationship ;
+        sh:minCount 0 ;
+        rdfs:comment "EXPRESS INVERSE"
+    ] .
+ex:product_definition_relationshipShape a sh:NodeShape ;
+    sh:targetClass ex:product_definition_relationship ;
+    sh:property [
+        sh:path ex:relationship_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:relating ;
+        sh:class ex:product_definition ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:related ;
+        sh:class ex:product_definition ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:relation_type ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:product_definition_with_associated_documentsShape a sh:NodeShape ;
+    sh:targetClass ex:product_definition_with_associated_documents ;
+    sh:node ex:product_definitionShape ;
+    sh:property [
+        sh:path ex:documents ;
+        sh:datatype xsd:string ;
+        sh:minCount 0
+    ] .

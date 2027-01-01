@@ -5,7 +5,7 @@
 //! format and format options, check, resolve, population parse/validate/
 //! round-trip/type/semantic validation, diff, SHTOLO/expand, the P28
 //! uos/document readers, interop writers (XSD, UOS, JSON Schema, OWL,
-//! interface DOT), the evaluator (expressions, calls, WHERE rules,
+//! SHACL 1.0 / JSON-LD, interface DOT), the evaluator (expressions, calls, WHERE rules,
 //! population checks, builtins), schema compare/patch, the checker,
 //! coverage, ASCII scan, the LSP document rows, and the incremental
 //! parse session. JSON in, JSON out. No EXPRESS code lives in this
@@ -51,6 +51,13 @@ interface WasmExpressir {
   document_parse(xml: string): string;
   json_schema(schema_json: string): string;
   owl(schema_json: string, base_iri: string | null): string;
+  shacl(
+    schema_json: string,
+    base_iri: string | null,
+    format: string | null,
+    pretty: boolean,
+  ): string;
+  jsonld(schema_json: string, base_iri: string | null, pretty: boolean): string;
   interface_dot(
     repository_json: string,
     root_schema: number,
@@ -607,6 +614,41 @@ export function owl(
   baseIri: string | null = null,
 ): string {
   return wasm().owl(wireJsonOf(schema), baseIri);
+}
+
+/** The SHACL export formats accepted by `shacl`: `"turtle"` (the shapes
+ * graph in Turtle, the default), `"jsonld"` (the same shapes graph
+ * serialized as JSON-LD) and `"context"` (the JSON-LD `@context`
+ * document). */
+export type ShaclFormat = "turtle" | "jsonld" | "context";
+
+/** Renders a schema node (`wireSchema(source).schemas[0]`) or an ExpFile
+ * wire — whose first schema is rendered with its siblings resolving
+ * `USE`/`REFERENCE FROM` interface items — as a SHACL 1.0 shapes graph
+ * (the Ruby `Interop::Shacl`). `baseIri` null or empty selects
+ * `https://expressir.org/owl/{schema.id}#`; `format` selects `"turtle"`
+ * (default), `"jsonld"` or `"context"`; `pretty` selects pretty-printed
+ * JSON for the JSON formats. An unknown format throws the engine
+ * error. */
+export function shacl(
+  schema: Record<string, unknown> | string,
+  baseIri: string | null = null,
+  format: ShaclFormat | null = "turtle",
+  pretty = true,
+): string {
+  return wasm().shacl(wireJsonOf(schema), baseIri, format, pretty);
+}
+
+/** Renders a schema node or ExpFile wire as the JSON-LD `@context`
+ * document (the Ruby `Interop::JsonLd` / `Interop::Shacl.export_context`).
+ * `baseIri` null or empty selects `https://expressir.org/owl/{schema.id}#`;
+ * `pretty` selects pretty-printed JSON. */
+export function jsonld(
+  schema: Record<string, unknown> | string,
+  baseIri: string | null = null,
+  pretty = true,
+): string {
+  return wasm().jsonld(wireJsonOf(schema), baseIri, pretty);
 }
 
 /** The interface-dot options (the Ruby `InterfaceDot` defaults for any

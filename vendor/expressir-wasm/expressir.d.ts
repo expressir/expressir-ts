@@ -53,6 +53,8 @@ export function interface_dot(repository_json: string, root_schema: number, opti
 
 export function json_schema(schema_json: string): string;
 
+export function jsonld(schema_json: string, base_iri: string | null | undefined, pretty: boolean): string;
+
 export function lsp_inventory(source: string): string;
 
 export function lsp_rename_edits(source: string, path: string): string;
@@ -80,6 +82,8 @@ export function scan_remarks(source: string, annotations: boolean): string;
 export function schema_compare(base_json: string, revised_json: string): string;
 
 export function schema_patch(base_json: string, deltas_json: string): string;
+
+export function shacl(schema_json: string, base_iri: string | null | undefined, format: string | null | undefined, pretty: boolean): string;
 
 export function type_population(schema_wire: string, schema_index: number, source: string): string;
 

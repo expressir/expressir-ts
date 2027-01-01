@@ -1,0 +1,31 @@
+SCHEMA user;
+
+USE FROM base;
+
+REFERENCE FROM base (unit AS renamed_unit);
+
+ENTITY e;
+  length : measure;
+  ref : thing;
+  label : renamed_unit;
+  plain : unit;
+END_ENTITY;
+
+ENTITY sub SUBTYPE OF (thing);
+END_ENTITY;
+
+END_SCHEMA;
+
+SCHEMA base;
+
+TYPE measure = REAL;
+END_TYPE;
+
+TYPE unit = STRING;
+END_TYPE;
+
+ENTITY thing;
+  x : STRING;
+END_ENTITY;
+
+END_SCHEMA;

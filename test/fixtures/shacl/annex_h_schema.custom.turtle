@@ -1,0 +1,88 @@
+@prefix ex: <https://example.org/x#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:geometryShape a sh:NodeShape ;
+    sh:targetClass ex:geometry .
+ex:pointShape a sh:NodeShape ;
+    sh:targetClass ex:point ;
+    sh:node ex:geometryShape .
+ex:cartesian_pointShape a sh:NodeShape ;
+    sh:targetClass ex:cartesian_point ;
+    sh:node ex:pointShape ;
+    sh:property [
+        sh:path ex:x_coordinate ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:y_coordinate ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:z_coordinate ;
+        sh:datatype xsd:double ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:topologyShape a sh:NodeShape ;
+    sh:targetClass ex:topology .
+ex:vertexShape a sh:NodeShape ;
+    sh:targetClass ex:vertex ;
+    sh:node ex:topologyShape ;
+    sh:property [
+        sh:path ex:vertex_point ;
+        sh:class ex:point ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:edgeShape a sh:NodeShape ;
+    sh:targetClass ex:edge ;
+    sh:node ex:topologyShape ;
+    sh:property [
+        sh:path ex:edge_start ;
+        sh:class ex:vertex ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:edge_end ;
+        sh:class ex:vertex ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] .
+ex:edge_logical_structureShape a sh:NodeShape ;
+    sh:targetClass ex:edge_logical_structure ;
+    sh:property [
+        sh:path ex:edge_element ;
+        sh:class ex:edge ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:flag ;
+        sh:datatype xsd:boolean ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] .
+ex:loopShape a sh:NodeShape ;
+    sh:targetClass ex:loop ;
+    sh:node ex:topologyShape .
+ex:edge_loopShape a sh:NodeShape ;
+    sh:targetClass ex:edge_loop ;
+    sh:node ex:loopShape ;
+    sh:property [
+        sh:path ex:loop_edges ;
+        sh:or (
+            [ sh:class ex:edge ]
+            [ sh:class ex:edge_logical_structure ]
+        ) ;
+        sh:minCount 1
+    ] .

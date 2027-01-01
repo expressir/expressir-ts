@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   wireSchema,
   parseSchema,
@@ -31,6 +34,8 @@ import {
   documentParse,
   jsonSchema,
   owl,
+  shacl,
+  jsonld,
   interfaceDot,
   evalExpression,
   evalCall,
@@ -463,6 +468,115 @@ test("jsonSchema renders a JSON Schema 2020-12 document from a schema node", () 
   assert.equal(document.$defs.thing.properties.label.type, "string");
   assert.deepEqual(document.anyOf, [{ $ref: "#/$defs/thing" }]);
   assert.throws(() => jsonSchema("{not json"), /schema json/);
+});
+
+const SHACL_FIXTURES = [
+  "annex_h_schema",
+  "battery_passport",
+  "constructs",
+  "cross_schema_use",
+  "ifc_sample",
+  "managed_model_sample",
+];
+const SHACL_CUSTOM_BASE = "https://example.org/x#";
+const here = dirname(fileURLToPath(import.meta.url));
+// The golden outputs are Ruby-generated LF text; normalize a CRLF
+// checkout (or a Windows-authored copy) before the byte comparisons.
+const readLf = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+
+test("shacl and jsonld match the Ruby canonical fixtures", () => {
+  const dir = join(here, "fixtures", "shacl");
+  const golden = (stem, suffix) => readLf(join(dir, `${stem}.${suffix}`));
+  for (const stem of SHACL_FIXTURES) {
+    const source = readLf(join(dir, `${stem}.exp`));
+    const wire = wireSchema(source);
+    const schema = wire.schemas[0];
+    assert.equal(shacl(wire), golden(stem, "turtle"), stem);
+    assert.equal(shacl(wire, SHACL_CUSTOM_BASE), golden(stem, "custom.turtle"), stem);
+    assert.equal(shacl(wire, null, "jsonld"), golden(stem, "jsonld"), stem);
+    assert.equal(
+      shacl(wire, SHACL_CUSTOM_BASE, "jsonld"),
+      golden(stem, "custom.jsonld"),
+      stem,
+    );
+    assert.equal(
+      shacl(wire, SHACL_CUSTOM_BASE, "jsonld", false),
+      golden(stem, "custom.compact.jsonld"),
+      stem,
+    );
+    assert.equal(shacl(wire, null, "context"), golden(stem, "context.json"), stem);
+    assert.equal(
+      shacl(wire, SHACL_CUSTOM_BASE, "context"),
+      golden(stem, "custom.context.json"),
+      stem,
+    );
+    assert.equal(
+      shacl(wire, SHACL_CUSTOM_BASE, "context", false),
+      golden(stem, "custom.context.compact.json"),
+      stem,
+    );
+    assert.equal(jsonld(wire), golden(stem, "context.json"), stem);
+    if (stem !== "cross_schema_use") {
+      assert.equal(shacl(schema), golden(stem, "turtle"), stem);
+      assert.equal(jsonld(schema), golden(stem, "context.json"), stem);
+    }
+  }
+});
+
+test("shacl resolves USE FROM interfaces over an ExpFile wire", () => {
+  const source =
+    "SCHEMA user;\n  USE FROM base;\n  ENTITY e;\n    length : measure;\n  END_ENTITY;\nEND_SCHEMA;\n" +
+    "SCHEMA base;\n  TYPE measure = REAL;\n  END_TYPE;\nEND_SCHEMA;\n";
+  const wire = wireSchema(source);
+  assert.ok(
+    shacl(wire).includes("sh:path ex:length ;\n        sh:datatype xsd:double"),
+  );
+  assert.ok(
+    shacl(wire.schemas[0]).includes("sh:path ex:length ;\n        sh:class ex:measure"),
+  );
+});
+
+test("shacl options and errors cover baseIri, format and pretty", () => {
+  const source = [
+    "SCHEMA demo;",
+    "  TYPE color = ENUMERATION OF (red, green);",
+    "  END_TYPE;",
+    "  ENTITY thing;",
+    "    label : STRING;",
+    "    tint : color;",
+    "  END_ENTITY;",
+    "END_SCHEMA;",
+    "",
+  ].join("\n");
+  const schema = wireSchema(source).schemas[0];
+  const turtle = shacl(schema);
+  assert.ok(turtle.startsWith("@prefix ex: <https://expressir.org/owl/demo#> ."));
+  assert.ok(turtle.includes("ex:thingShape a sh:NodeShape"));
+  assert.ok(turtle.includes('sh:in ( "red" "green" )'));
+  const custom = shacl(schema, SHACL_CUSTOM_BASE);
+  assert.ok(custom.startsWith("@prefix ex: <https://example.org/x#> ."));
+  assert.equal(shacl(schema, null, "turtle"), turtle);
+  assert.equal(shacl(schema, null, "TURTLE"), turtle);
+  assert.equal(shacl(schema, undefined, null), turtle);
+
+  const shapes = JSON.parse(shacl(schema, SHACL_CUSTOM_BASE, "jsonld"));
+  assert.equal(shapes["@context"].ex, SHACL_CUSTOM_BASE);
+  assert.equal(shapes["@graph"][0]["@id"], "ex:thingShape");
+  const compact = shacl(schema, null, "jsonld", false);
+  assert.ok(!compact.includes("\n"));
+  assert.deepEqual(JSON.parse(compact), JSON.parse(shacl(schema, null, "jsonld")));
+
+  const context = JSON.parse(shacl(schema, null, "context"));
+  assert.equal(context["@context"]["@vocab"], "https://expressir.org/owl/demo#");
+  assert.equal(context["@context"].tint, "ex:tint");
+  assert.equal(jsonld(schema), shacl(schema, null, "context"));
+  const compactContext = jsonld(schema, SHACL_CUSTOM_BASE, false);
+  assert.ok(!compactContext.includes("\n"));
+  assert.equal(JSON.parse(compactContext)["@context"].ex, SHACL_CUSTOM_BASE);
+
+  assert.throws(() => shacl(schema, null, "yaml"), /unsupported format 'yaml'/);
+  assert.throws(() => shacl("{not json"), /schema json/);
+  assert.throws(() => jsonld("{not json"), /schema json/);
 });
 
 test("owl renders OWL 2 Turtle with the default and an explicit base IRI", () => {

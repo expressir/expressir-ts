@@ -1,0 +1,96 @@
+@prefix ex: <https://example.org/x#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:passport_carrierShape a sh:NodeShape ;
+    sh:targetClass ex:passport_carrier ;
+    sh:property [
+        sh:path ex:carrier_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:carrier_name ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:operatorShape a sh:NodeShape ;
+    sh:targetClass ex:operator ;
+    sh:property [
+        sh:path ex:operator_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:registered_in ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:battery_passportShape a sh:NodeShape ;
+    sh:targetClass ex:battery_passport ;
+    sh:property [
+        sh:path ex:passport_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:issued_date ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:chemistry ;
+        sh:datatype xsd:string ;
+        sh:in ( "lithium_ion" "nickel_metal_hydride" "lead_acid" "sodium_ion" ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:carbon_footprint_percent ;
+        sh:datatype xsd:double ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] ;
+    sh:property [
+        sh:path ex:drafted_by ;
+        sh:class ex:operator ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:cells ;
+        sh:class ex:cell ;
+        sh:minCount 1
+    ] .
+ex:cellShape a sh:NodeShape ;
+    sh:targetClass ex:cell ;
+    sh:property [
+        sh:path ex:cell_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:rated_capacity_ah ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:recycled_content_percent ;
+        sh:datatype xsd:double ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .

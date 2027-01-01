@@ -1,0 +1,33 @@
+{
+  "@context": {
+    "@vocab": "https://expressir.org/owl/managed_model_sample#",
+    "ex": "https://expressir.org/owl/managed_model_sample#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "definition_id": "ex:definition_id",
+    "described_product": "ex:described_product",
+    "display_name": "ex:display_name",
+    "documents": "ex:documents",
+    "identifier": "ex:identifier",
+    "items": "ex:items",
+    "label": "ex:label",
+    "name": "ex:name",
+    "product": "ex:product",
+    "product_definition": "ex:product_definition",
+    "product_definition_relationship": "ex:product_definition_relationship",
+    "product_definition_with_associated_documents": "ex:product_definition_with_associated_documents",
+    "product_id": "ex:product_id",
+    "related": "ex:related",
+    "related_definitions": "ex:related_definitions",
+    "relating": "ex:relating",
+    "relation_type": "ex:relation_type",
+    "relationship_id": "ex:relationship_id",
+    "representation": "ex:representation",
+    "representation_id": "ex:representation_id",
+    "representation_item": "ex:representation_item",
+    "shape": "ex:shape"
+  }
+}
