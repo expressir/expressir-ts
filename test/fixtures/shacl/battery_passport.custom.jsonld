@@ -1,0 +1,188 @@
+{
+  "@context": {
+    "ex": "https://example.org/x#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:passport_carrierShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:passport_carrier"
+      },
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:carrier_id"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:carrier_name"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    },
+    {
+      "@id": "ex:operatorShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:operator"
+      },
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:operator_id"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:registered_in"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    },
+    {
+      "@id": "ex:battery_passportShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:battery_passport"
+      },
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:passport_id"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:issued_date"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:chemistry"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:in": {
+            "@list": [
+              "lithium_ion",
+              "nickel_metal_hydride",
+              "lead_acid",
+              "sodium_ion"
+            ]
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:carbon_footprint_percent"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        },
+        {
+          "sh:path": {
+            "@id": "ex:drafted_by"
+          },
+          "sh:class": {
+            "@id": "ex:operator"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:cells"
+          },
+          "sh:class": {
+            "@id": "ex:cell"
+          },
+          "sh:minCount": 1
+        }
+      ]
+    },
+    {
+      "@id": "ex:cellShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:cell"
+      },
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:cell_id"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:rated_capacity_ah"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:recycled_content_percent"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    }
+  ]
+}

@@ -645,6 +645,44 @@ function json_schema(schema_json) {
 exports.json_schema = json_schema;
 
 /**
+ * @param {string} schema_json
+ * @param {string | null | undefined} base_iri
+ * @param {boolean} pretty
+ * @returns {string}
+ */
+function jsonld(schema_json, base_iri, pretty) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const val3 = +pretty;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(schema_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(base_iri) ? 0 : passStringToWasm0(base_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.jsonld(ptr0, len0, ptr1, len1, val3);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+exports.jsonld = jsonld;
+
+/**
  * @param {string} source
  * @returns {string}
  */
@@ -1051,6 +1089,48 @@ function schema_patch(base_json, deltas_json) {
     }
 }
 exports.schema_patch = schema_patch;
+
+/**
+ * @param {string} schema_json
+ * @param {string | null | undefined} base_iri
+ * @param {string | null | undefined} format
+ * @param {boolean} pretty
+ * @returns {string}
+ */
+function shacl(schema_json, base_iri, format, pretty) {
+    let deferred6_0;
+    let deferred6_1;
+    try {
+        const val4 = +pretty;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(schema_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(base_iri) ? 0 : passStringToWasm0(base_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = isLikeNone(format) ? 0 : passStringToWasm0(format, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.shacl(ptr0, len0, ptr1, len1, ptr2, len2, val4);
+        var ptr5 = ret[0];
+        var len5 = ret[1];
+        if (ret[3]) {
+            ptr5 = 0; len5 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred6_0 = ptr5;
+        deferred6_1 = len5;
+        return getStringFromWasm0(ptr5, len5);
+    } finally {
+        wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
+    }
+}
+exports.shacl = shacl;
 
 /**
  * @param {string} schema_wire

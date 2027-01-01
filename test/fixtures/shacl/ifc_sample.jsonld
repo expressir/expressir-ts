@@ -1,0 +1,170 @@
+{
+  "@context": {
+    "ex": "https://expressir.org/owl/ifc_sample#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:ifc_rootShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:ifc_root"
+      },
+      "rdfs:comment": "EXPRESS ABSTRACT SUPERTYPE",
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:global_id"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        }
+      ]
+    },
+    {
+      "@id": "ex:ifc_object_definitionShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:ifc_object_definition"
+      },
+      "rdfs:comment": "EXPRESS ABSTRACT SUPERTYPE",
+      "sh:node": [
+        {
+          "@id": "ex:ifc_rootShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:name"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    },
+    {
+      "@id": "ex:ifc_productShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:ifc_product"
+      },
+      "rdfs:comment": "EXPRESS ABSTRACT SUPERTYPE",
+      "sh:node": [
+        {
+          "@id": "ex:ifc_object_definitionShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:product_id"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    },
+    {
+      "@id": "ex:ifc_elementShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:ifc_element"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:ifc_productShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:tag"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    },
+    {
+      "@id": "ex:ifc_wallShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:ifc_wall"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:ifc_elementShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:height"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:width"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        },
+        {
+          "sh:path": {
+            "@id": "ex:is_external"
+          },
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:wall_type"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:in": {
+            "@list": [
+              "standard",
+              "shear",
+              "retaining"
+            ]
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        }
+      ]
+    }
+  ]
+}

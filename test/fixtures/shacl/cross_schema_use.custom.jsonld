@@ -1,0 +1,72 @@
+{
+  "@context": {
+    "ex": "https://example.org/x#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:eShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:e"
+      },
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:length"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:ref"
+          },
+          "sh:class": {
+            "@id": "ex:thing"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:label"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:plain"
+          },
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        }
+      ]
+    },
+    {
+      "@id": "ex:subShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:sub"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:thingShape"
+        }
+      ]
+    }
+  ]
+}

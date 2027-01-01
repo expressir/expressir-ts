@@ -9,13 +9,14 @@ Audited at the pins this package ships:
 | Tier | Version | Engine |
 |---|---|---|
 | Ruby (core) | expressir 2.5.39 | ext `expressir_core` over expressir-rs v2.5.24 (`ext/expressir_core/src/lib.rs`) |
-| Engine (Rust) | expressir-rs v2.5.35 (`f9f2589`) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
-| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same v2.5.35 commit (`vendor/expressir-wasm/BUILT_FROM`) |
+| Engine (Rust) | expressir-rs v2.5.37 + SHACL/JSON-LD (`4e0a28d`, PR #321 on `feat/1093-shacl-jsonld-profiles`) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
+| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same commit (`4e0a28d`, `vendor/expressir-wasm/BUILT_FROM`) |
 | Python (`expressir-py`) | expressir 2.5.23 | `expressir._native` (PyO3 subset) + `_ffi` ctypes over the same `expr_*` C ABI |
 
-The engine and TypeScript rows are re-audited at expressir-rs v2.5.35
-(`f9f2589`). The Ruby and Python rows are as recorded by the earlier
-parity audit; the engine v2.5.32, v2.5.34 and v2.5.35 exports reach those
+The engine and TypeScript rows are re-audited at expressir-rs
+`4e0a28d` (v2.5.37 plus the expressir#1093 SHACL/JSON-LD exports). The
+Ruby and Python rows are as recorded by the earlier parity audit; the
+engine v2.5.32, v2.5.34, v2.5.35 and expressir#1093 exports reach those
 tiers through their own binding PRs (the engine already exports the
 surface on the C ABI and PyO3).
 
@@ -31,12 +32,12 @@ bindings-parity PRs (expressir-py and this one).
 | Tier | Exposed |
 |---|---|
 | Ruby `Expressir::Core` | 22 singleton methods + `Set`, `BatchStream`, `IncrementalSession`, `RemarkUnit`, `CheckNote` (plus the pure-Ruby model features) |
-| C ABI (`expr_*`) | 59 functions: the 38 engine operations (the same set as the wasm functions, with `expr_parse_schema` for `wire_schema`, `expr_schema_inventory` for `parse_schema`, `expr_population_json` for `population_wire_json`, `expr_format_options` for `format_with_options`), the handle-based `expr_session_*` (4), `expr_set_*` (10) and `expr_batch_*` (4), plus the `expr_version`, `expr_last_error` and `expr_string_free` helpers |
-| PyO3 (`expressir._native`) | 40 pyfunctions (the 38 engine operations + `version` + `set_write`) and the `Session`, `Set`, `BatchStream` classes |
-| wasm | 38 exported functions + the `Session` class (constructor, `apply_edit`, `wire`, generated `free()`): the 38 engine operations with `population_wire_json` named so and `wire_schema`/`parse_schema` split out (`format_with_options` and `Session` are the v2.5.34 additions; v2.5.35 fixes the wasm32 `Session`) |
-| **TypeScript before this PR** | 37 of 38 wasm functions (no `format_with_options`, no `Session`) |
-| **TypeScript after this PR** | **38 of 38 wasm functions** (`formatWithOptions` added) and the `IncrementalSession` wrapper for the wasm `Session` class |
-| Python (`expressir-py`) | 21 of the 36 C ABI functions at its audited pin; the v2.5.32–v2.5.35 C ABI + PyO3 exports ride its own bindings PR |
+| C ABI (`expr_*`) | 61 functions: the 40 engine operations (the same set as the wasm functions, with `expr_parse_schema` for `wire_schema`, `expr_schema_inventory` for `parse_schema`, `expr_population_json` for `population_wire_json`, `expr_format_options` for `format_with_options`), the handle-based `expr_session_*` (4), `expr_set_*` (10) and `expr_batch_*` (4), plus the `expr_version`, `expr_last_error` and `expr_string_free` helpers; `expr_shacl` / `expr_jsonld` are part of the 40 engine operations |
+| PyO3 (`expressir._native`) | 42 pyfunctions (the 40 engine operations + `version` + `set_write`, including `shacl` and `jsonld`) and the `Session`, `Set`, `BatchStream` classes |
+| wasm | 40 exported functions + the `Session` class (constructor, `apply_edit`, `wire`, generated `free()`): the 40 engine operations with `population_wire_json` named so and `wire_schema`/`parse_schema` split out; `format_with_options` and the `Session` class are the v2.5.34 additions, v2.5.35 fixes the wasm32 `Session`, and `shacl` / `jsonld` are the expressir#1093 additions |
+| **TypeScript before the expressir#1010 PR** | 37 of 38 wasm functions (no `format_with_options`, no `Session`) |
+| **TypeScript at this pin (expressir#1010 + #1093)** | **40 of 40 wasm functions** (`formatWithOptions`, `shacl`, `jsonld` added) and the `IncrementalSession` wrapper for the wasm `Session` class |
+| Python (`expressir-py`) | the expressir#1093 PR (expressir-py#45) exposes `shacl` / `jsonld` and the 58 engine C ABI functions; the v2.5.32–v2.5.35 exports ride the expressir#1010 PR |
 
 The C ABI's `expr_session_*` handle family, `expr_set_*` /
 `expr_batch_*` and PyO3 `schema_inventory` / `set_write` / `Set` /
@@ -81,6 +82,9 @@ class instead.
 | Interop JSON Schema | Ruby `Interop::JsonSchema` (pure Ruby) · C `expr_json_schema` · wasm `json_schema` | — | `jsonSchema` (new) | None in the engine (v2.5.32 exports all three faces); Python wrapper rides its own PR. Input is a single schema node; output is a JSON Schema 2020-12 document |
 | Interop OWL / RDF Turtle | Ruby `Interop::Owl` (pure Ruby) · C `expr_owl` · wasm `owl` | — | `owl` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. `baseIri` null or empty selects `https://expressir.org/owl/{schema.id}#` |
 | Interface GraphViz DOT | Ruby `Express::InterfaceDot` (pure Ruby) · C `expr_interface_dot` · wasm `interface_dot` | — | `interfaceDot` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. Input is a repository wire (resolve first so interface targets carry names), the root schema index, and options (`iface`, `uf_color`, `rf_color`, `depth`, `prune`, `version`) |
+| Interop SHACL 1.0 shapes graph | Ruby `Interop::Shacl` (pure Ruby) · C `expr_shacl` · wasm `shacl` | `shacl` (expressir-py#45) | `shacl` (expressir#1093) | None — `format` selects `turtle` (default), `jsonld` (the shapes graph as JSON-LD) or `context` (the JSON-LD `@context`); `baseIri` null or empty selects `https://expressir.org/owl/{schema.id}#`; `pretty` selects pretty/compact JSON. A schema node or an ExpFile wire is accepted (the ExpFile wire resolves `USE`/`REFERENCE FROM` siblings like the Ruby exporter). Output is byte-identical to the Ruby canonical fixtures (`test/fixtures/shacl/`) |
+| JSON-LD `@context` | Ruby `Interop::JsonLd` (pure Ruby) · C `expr_jsonld`, `expr_shacl(..., format="context")` · wasm `jsonld`, `shacl(..., format="context")` | `jsonld` (expressir-py#45) | `jsonld` (expressir#1093) | None — same `baseIri`/`pretty` options; `jsonld(schema, baseIri, pretty)` equals `shacl(schema, baseIri, "context", pretty)` |
+| Vertical profiles (`dpp-espr`, `ap242`, `ifc`) | Ruby `Profiles::Manifest`/`Runner`/`Report` + `profiles/*.yaml` (CLI orchestration) · core primitives C `expr_check` (dialect), the P21 validate/type functions, `expr_xsd_xml`/`expr_uos_xml`/`expr_uos_parse`, `expr_json_schema`/`expr_owl`/`expr_shacl`/`expr_jsonld` · wasm equivalents | `shacl`, `jsonld`, `owl`, `json_schema`, `xsd_xml`, `uos_xml`, `uos_parse`, `check`, and the P21 functions (all profile check primitives) | same as Python | By design: profile manifests (YAML), the runner/report, artifact files and the clause-cited validation receipt stay Ruby/CLI orchestration; every primitive the profile checks run is exposed on all tiers (boundary documented in expressir-rs `docs/distribution.md`) |
 | EXPRESS-G / DIM export | Ruby `Express::ExpressgExporter` (pure Ruby) | — | — | Ruby-only: no Rust implementation exists → needs a Rust port + exports |
 | Evaluator expression | Ruby `Eval::Expression` (pure Ruby) · C `expr_eval_expression` · wasm `eval_expression` | — | `evalExpression` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. Expression wire node + gate variable map in, gate-encoded value out |
 | Evaluator function call | Ruby `Eval::Interpreter#call` (pure Ruby) · C `expr_eval_call` · wasm `eval_call` | — | `evalCall` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. Single schema node + name + gate-encoded arguments; falls through to the builtin table; a bare RETURN encodes as `{ nil: true }` |
@@ -91,10 +95,44 @@ class instead.
 | Schema patch | Ruby `Express::SchemaPatch` (pure Ruby) · C `expr_schema_patch` · wasm `schema_patch` | — | `schemaPatch` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. Base schema node + compare envelope in, revised schema node out |
 | SMRL XML index / listing | Ruby `Express::SmrlXml`, `Express::Listing` (pure Ruby) | — | — | Ruby-only: no Rust implementation exists |
 
+## SHACL and JSON-LD (expressir#1093)
+
+Engine expressir-rs PR #321 (`4e0a28d`) adds the SHACL 1.0 shapes graph
+and JSON-LD `@context` emitters to the core and exports them as
+`shacl` and `jsonld` on the wasm surface. The vendored wasm under
+`vendor/expressir-wasm` is rebuilt from that commit
+(`BUILT_FROM = 4e0a28d...`). This package wraps them, all typed and
+tested:
+
+- `shacl(schema, baseIri = null, format = "turtle", pretty = true)` —
+  the Ruby `Interop::Shacl` output. `format` is `"turtle"` (the shapes
+  graph in Turtle, the default), `"jsonld"` (the same shapes graph as
+  JSON-LD) or `"context"` (the JSON-LD `@context` document); `baseIri`
+  null/empty selects `https://expressir.org/owl/{schema.id}#`; `pretty`
+  selects pretty-printed JSON for the JSON formats. An unknown format
+  throws the engine error (`unsupported format '...' (expected: turtle,
+  jsonld, context)`).
+- `jsonld(schema, baseIri = null, pretty = true)` — the JSON-LD
+  `@context` document (the Ruby `Interop::JsonLd` / `Shacl.export_context`).
+- Both accept a single schema node (`wireSchema(...).schemas[0]`) or an
+  ExpFile wire (`wireSchema(...)`): the ExpFile form renders the first
+  schema and resolves its `USE FROM` / `REFERENCE FROM` interface items
+  against the sibling schemas, matching the Ruby exporter; a lone schema
+  node has no siblings to resolve against.
+
+`test/runtime.test.mjs` asserts byte-identical Turtle, JSON-LD
+(pretty/compact) and context output against the shared Ruby canonical
+fixtures under `test/fixtures/shacl/` (the three vertical-profile
+schemas, Annex H, a construct-rich schema and a cross-schema
+`USE`/`REFERENCE` pair), plus option (`baseIri`, `format`, `pretty`) and
+error coverage.
+
 ## TypeScript surface
 
-`src/runtime.ts` wraps all 38 wasm functions (previously 37) and the
-wasm `Session` class. The additions for engine v2.5.34/v2.5.35
+`src/runtime.ts` wraps all 40 wasm functions and the wasm `Session`
+class (the expressir#1010 PR added `formatWithOptions` and
+`IncrementalSession` over the then-38 wasm functions; expressir#1093
+adds `shacl` and `jsonld`). The additions for engine v2.5.34/v2.5.35
 (expressir-rs#301, #312), all typed and tested:
 
 - `formatWithOptions(wire, noRemarks = false, keepUntaggedRemarks = false)`
@@ -137,6 +175,11 @@ tested:
   `$id`, `title`, `$defs`, `anyOf`).
 - `owl(schema, baseIri = null)` — OWL 2 Turtle text; null or empty
   `baseIri` selects `https://expressir.org/owl/{schema.id}#`.
+- `shacl(schema, baseIri = null, format = "turtle", pretty = true)` —
+  SHACL 1.0 shapes graph in Turtle/JSON-LD or the JSON-LD `@context`
+  (see the SHACL and JSON-LD section above).
+- `jsonld(schema, baseIri = null, pretty = true)` — the JSON-LD
+  `@context` document.
 - `interfaceDot(repository, rootSchema, options = null)` — GraphViz DOT
   text over a repository wire; `options` may set `iface`
   (`"both"` | `"use"` | `"ref"`), `uf_color`, `rf_color`, `depth`,
@@ -168,6 +211,11 @@ Input-shape notes recorded in the JSDoc:
   `evalPopulationCheck`, `schemaCompare`, `schemaPatch` and `uosParse`
   take a **single schema node** (`wireSchema(...).schemas[0]`), matching
   the Ruby `schema.to_hash` contract — not the full ExpFile wire.
+- `shacl` and `jsonld` take a **schema node or an ExpFile wire**; with
+  the ExpFile wire the first schema is rendered and its siblings resolve
+  `USE`/`REFERENCE FROM` interface items (matching the Ruby exporter);
+  `shacl`'s `format` is `"turtle"` (default), `"jsonld"` or `"context"`
+  and `pretty` applies to the JSON formats.
 - `coverage` takes an **attached** wire (`attachRemarks` first) and an
   optional `skipTypes` array (`"ATTRIBUTE"`, `"TYPE:STRING"`,
   `"FUNCTION:INNER"`, …).

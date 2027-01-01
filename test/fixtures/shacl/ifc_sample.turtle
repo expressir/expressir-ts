@@ -1,0 +1,76 @@
+@prefix ex: <https://expressir.org/owl/ifc_sample#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:ifc_rootShape a sh:NodeShape ;
+    sh:targetClass ex:ifc_root ;
+    rdfs:comment "EXPRESS ABSTRACT SUPERTYPE" ;
+    sh:property [
+        sh:path ex:global_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] .
+ex:ifc_object_definitionShape a sh:NodeShape ;
+    sh:targetClass ex:ifc_object_definition ;
+    rdfs:comment "EXPRESS ABSTRACT SUPERTYPE" ;
+    sh:node ex:ifc_rootShape ;
+    sh:property [
+        sh:path ex:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:ifc_productShape a sh:NodeShape ;
+    sh:targetClass ex:ifc_product ;
+    rdfs:comment "EXPRESS ABSTRACT SUPERTYPE" ;
+    sh:node ex:ifc_object_definitionShape ;
+    sh:property [
+        sh:path ex:product_id ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:ifc_elementShape a sh:NodeShape ;
+    sh:targetClass ex:ifc_element ;
+    sh:node ex:ifc_productShape ;
+    sh:property [
+        sh:path ex:tag ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] .
+ex:ifc_wallShape a sh:NodeShape ;
+    sh:targetClass ex:ifc_wall ;
+    sh:node ex:ifc_elementShape ;
+    sh:property [
+        sh:path ex:height ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:width ;
+        sh:datatype xsd:double ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        rdfs:comment "OPTIONAL"
+    ] ;
+    sh:property [
+        sh:path ex:is_external ;
+        sh:datatype xsd:boolean ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:wall_type ;
+        sh:datatype xsd:string ;
+        sh:in ( "standard" "shear" "retaining" ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] .

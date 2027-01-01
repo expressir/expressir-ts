@@ -1,0 +1,54 @@
+SCHEMA s;
+
+TYPE base = EXTENSIBLE ENUMERATION OF (red, green);
+END_TYPE;
+
+TYPE extended = ENUMERATION BASED_ON base WITH (blue, red);
+END_TYPE;
+
+TYPE measure = REAL;
+END_TYPE;
+
+TYPE colour = ENUMERATION OF (cyan);
+END_TYPE;
+
+TYPE value_select = SELECT (measure, colour);
+END_TYPE;
+
+TYPE single_select = SELECT (measure);
+END_TYPE;
+
+TYPE extended_select = SELECT BASED_ON value_select WITH (a);
+END_TYPE;
+
+TYPE measure_alias = measure;
+END_TYPE;
+TYPE alias_agg = LIST [1:3] OF INTEGER;
+END_TYPE;
+
+ENTITY base_ent ABSTRACT SUPERTYPE;
+  x : STRING;
+END_ENTITY;
+
+ENTITY a SUBTYPE OF (base_ent);
+  b_ref : b;
+  colour : extended;
+  chosen : value_select;
+  chained : extended_select;
+  lone : single_select;
+  aliased : measure_alias;
+  values : alias_agg;
+  grid : ARRAY [1:2] OF LIST [1:?] OF STRING;
+  bounded : SET [2:4] OF INTEGER;
+  unbounded : OPTIONAL SET OF STRING;
+  bagged : BAG [0:5] OF NUMBER;
+  bits : BINARY;
+  flag : LOGICAL;
+END_ENTITY;
+
+ENTITY b;
+INVERSE
+  a_bs : SET [0:?] OF a FOR b_ref;
+END_ENTITY;
+
+END_SCHEMA;

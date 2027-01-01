@@ -1,0 +1,216 @@
+{
+  "@context": {
+    "ex": "https://example.org/x#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:geometryShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:geometry"
+      }
+    },
+    {
+      "@id": "ex:pointShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:point"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:geometryShape"
+        }
+      ]
+    },
+    {
+      "@id": "ex:cartesian_pointShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:cartesian_point"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:pointShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:x_coordinate"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:y_coordinate"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:z_coordinate"
+          },
+          "sh:datatype": {
+            "@id": "xsd:double"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    },
+    {
+      "@id": "ex:topologyShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:topology"
+      }
+    },
+    {
+      "@id": "ex:vertexShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:vertex"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:topologyShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:vertex_point"
+          },
+          "sh:class": {
+            "@id": "ex:point"
+          },
+          "sh:minCount": 0,
+          "sh:maxCount": 1,
+          "rdfs:comment": "OPTIONAL"
+        }
+      ]
+    },
+    {
+      "@id": "ex:edgeShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:edge"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:topologyShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:edge_start"
+          },
+          "sh:class": {
+            "@id": "ex:vertex"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:edge_end"
+          },
+          "sh:class": {
+            "@id": "ex:vertex"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        }
+      ]
+    },
+    {
+      "@id": "ex:edge_logical_structureShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:edge_logical_structure"
+      },
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:edge_element"
+          },
+          "sh:class": {
+            "@id": "ex:edge"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        },
+        {
+          "sh:path": {
+            "@id": "ex:flag"
+          },
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:minCount": 1,
+          "sh:maxCount": 1
+        }
+      ]
+    },
+    {
+      "@id": "ex:loopShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:loop"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:topologyShape"
+        }
+      ]
+    },
+    {
+      "@id": "ex:edge_loopShape",
+      "@type": "sh:NodeShape",
+      "sh:targetClass": {
+        "@id": "ex:edge_loop"
+      },
+      "sh:node": [
+        {
+          "@id": "ex:loopShape"
+        }
+      ],
+      "sh:property": [
+        {
+          "sh:path": {
+            "@id": "ex:loop_edges"
+          },
+          "sh:or": {
+            "@list": [
+              {
+                "sh:class": {
+                  "@id": "ex:edge"
+                }
+              },
+              {
+                "sh:class": {
+                  "@id": "ex:edge_logical_structure"
+                }
+              }
+            ]
+          },
+          "sh:minCount": 1
+        }
+      ]
+    }
+  ]
+}

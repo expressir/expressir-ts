@@ -1,0 +1,112 @@
+@prefix ex: <https://example.org/x#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:base_entShape a sh:NodeShape ;
+    sh:targetClass ex:base_ent ;
+    rdfs:comment "EXPRESS ABSTRACT SUPERTYPE" ;
+    sh:property [
+        sh:path ex:x ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] .
+ex:aShape a sh:NodeShape ;
+    sh:targetClass ex:a ;
+    sh:node ex:base_entShape ;
+    sh:property [
+        sh:path ex:b_ref ;
+        sh:class ex:b ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:colour ;
+        sh:datatype xsd:string ;
+        sh:in ( "red" "green" "blue" ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:chosen ;
+        sh:or (
+            [ sh:datatype xsd:double ]
+            [ sh:datatype xsd:string ; sh:in ( "cyan" ) ]
+        ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:chained ;
+        sh:or (
+            [ sh:datatype xsd:double ]
+            [ sh:datatype xsd:string ; sh:in ( "cyan" ) ]
+            [ sh:class ex:a ]
+        ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:lone ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:aliased ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:values ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+        sh:maxCount 3
+    ] ;
+    sh:property [
+        sh:path ex:grid ;
+        sh:class rdf:List ;
+        sh:minCount 1 ;
+        sh:maxCount 2
+    ] ;
+    sh:property [
+        sh:path ex:bounded ;
+        sh:datatype xsd:integer ;
+        sh:minCount 2 ;
+        sh:maxCount 4
+    ] ;
+    sh:property [
+        sh:path ex:unbounded ;
+        sh:datatype xsd:string ;
+        sh:minCount 0 ;
+        rdfs:comment "OPTIONAL"
+    ] ;
+    sh:property [
+        sh:path ex:bagged ;
+        sh:datatype xsd:double ;
+        sh:minCount 0 ;
+        sh:maxCount 5
+    ] ;
+    sh:property [
+        sh:path ex:bits ;
+        sh:datatype xsd:hexBinary ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path ex:flag ;
+        sh:datatype xsd:boolean ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] .
+ex:bShape a sh:NodeShape ;
+    sh:targetClass ex:b ;
+    sh:property [
+        sh:path [ sh:inversePath ex:b_ref ] ;
+        sh:class ex:a ;
+        sh:minCount 0 ;
+        rdfs:comment "EXPRESS INVERSE"
+    ] .
