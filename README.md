@@ -49,8 +49,8 @@ consume, the same shape the C ABI's `expr_parse_schema` returns);
 ## Exported surface
 
 All 40 exported functions and the `Session` class of the vendored wasm
-build (expressir-rs v2.5.37 + SHACL/JSON-LD, `4e0a28d`, PR #321) are
-wrapped:
+build (expressir-rs v2.5.37 + SHACL/JSON-LD merged in PR #321,
+`b3a63c4`) are wrapped:
 
 | Area | Functions |
 |---|---|

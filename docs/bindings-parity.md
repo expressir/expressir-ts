@@ -9,12 +9,12 @@ Audited at the pins this package ships:
 | Tier | Version | Engine |
 |---|---|---|
 | Ruby (core) | expressir 2.5.39 | ext `expressir_core` over expressir-rs v2.5.24 (`ext/expressir_core/src/lib.rs`) |
-| Engine (Rust) | expressir-rs v2.5.37 + SHACL/JSON-LD (`4e0a28d`, PR #321 on `feat/1093-shacl-jsonld-profiles`) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
-| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same commit (`4e0a28d`, `vendor/expressir-wasm/BUILT_FROM`) |
+| Engine (Rust) | expressir-rs v2.5.37 + SHACL/JSON-LD (`b3a63c4`, PR #321 merged to `main`) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
+| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same commit (`b3a63c4`, `vendor/expressir-wasm/BUILT_FROM`) |
 | Python (`expressir-py`) | expressir 2.5.23 | `expressir._native` (PyO3 subset) + `_ffi` ctypes over the same `expr_*` C ABI |
 
 The engine and TypeScript rows are re-audited at expressir-rs
-`4e0a28d` (v2.5.37 plus the expressir#1093 SHACL/JSON-LD exports). The
+`b3a63c4` (v2.5.37 plus the expressir#1093 SHACL/JSON-LD exports). The
 Ruby and Python rows are as recorded by the earlier parity audit; the
 engine v2.5.32, v2.5.34, v2.5.35 and expressir#1093 exports reach those
 tiers through their own binding PRs (the engine already exports the
@@ -97,11 +97,11 @@ class instead.
 
 ## SHACL and JSON-LD (expressir#1093)
 
-Engine expressir-rs PR #321 (`4e0a28d`) adds the SHACL 1.0 shapes graph
+Engine expressir-rs PR #321 (merged as `b3a63c4`) adds the SHACL 1.0 shapes graph
 and JSON-LD `@context` emitters to the core and exports them as
 `shacl` and `jsonld` on the wasm surface. The vendored wasm under
 `vendor/expressir-wasm` is rebuilt from that commit
-(`BUILT_FROM = 4e0a28d...`). This package wraps them, all typed and
+(`BUILT_FROM = b3a63c4...`). This package wraps them, all typed and
 tested:
 
 - `shacl(schema, baseIri = null, format = "turtle", pretty = true)` —
