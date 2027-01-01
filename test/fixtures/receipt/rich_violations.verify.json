@@ -1,0 +1,1 @@
+{"checks":{"files":[{"actual_sha256":"a9ad50d8c30c234cb02416edc16bc4aeebf81757f043ae8e92b516b8927efcb7","current_path":"rich_violations.exp","expected_sha256":"a9ad50d8c30c234cb02416edc16bc4aeebf81757f043ae8e92b516b8927efcb7","path":"rich_violations.exp","status":"ok"}],"findings":"match","receipt_digest":"ok","signature":"unsigned","summary":"match"},"errors":[],"verified":true}

@@ -9,8 +9,8 @@ Audited at the pins this package ships:
 | Tier | Version | Engine |
 |---|---|---|
 | Ruby (core) | expressir 2.5.39 | ext `expressir_core` over expressir-rs v2.5.24 (`ext/expressir_core/src/lib.rs`) |
-| Engine (Rust) | expressir-rs v2.5.37 + SHACL/JSON-LD + OWL 2 parity + EXPRESS-G (`000cd12`, PR #321/#326 merged, PR #324 pending merge; branch pin) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
-| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same commit (`000cd12`, `vendor/expressir-wasm/BUILT_FROM`) |
+| Engine (Rust) | expressir-rs v2.5.37 + SHACL/JSON-LD (`b3a63c4`, PR #321) + OWL 2 parity (PR #326) + EXPRESS-G DIM 0.2 (PR #324) + SARIF/receipts (PR #325, merged `main`) | `src/ffi/c_express.rs`, `src/ffi/py_express.rs`, `src/wasm.rs` |
+| TypeScript (this package) | @expressir/expressir 2.5.7 | vendored wasm built from the same merged `main` commit (`vendor/expressir-wasm/BUILT_FROM`) |
 | Python (`expressir-py`) | expressir 2.5.23 | `expressir._native` (PyO3 subset) + `_ffi` ctypes over the same `expr_*` C ABI |
 
 The engine and TypeScript rows are re-audited at expressir-rs
@@ -33,12 +33,12 @@ bindings-parity PRs (expressir-py and this one).
 | Tier | Exposed |
 |---|---|
 | Ruby `Expressir::Core` | 22 singleton methods + `Set`, `BatchStream`, `IncrementalSession`, `RemarkUnit`, `CheckNote` (plus the pure-Ruby model features) |
-| C ABI (`expr_*`) | 66 functions: the 45 engine operations (the 40 operations shared with wasm, including `expr_shacl` / `expr_jsonld`, plus the five EXPRESS-G functions `expr_expressg_entity` / `expr_expressg_schema` / `expr_expressg_pages` shared with wasm and native-only `expr_expressg_render` / `expr_expressg_render_error_kind`, with `expr_parse_schema` for `wire_schema`, `expr_schema_inventory` for `parse_schema`, `expr_population_json` for `population_wire_json`, `expr_format_options` for `format_with_options`), the handle-based `expr_session_*` (4), `expr_set_*` (10) and `expr_batch_*` (4), plus the `expr_version`, `expr_last_error` and `expr_string_free` helpers |
-| PyO3 (`expressir._native`) | 47 pyfunctions (the 40 engine operations + `version` + `set_write`, including `shacl` and `jsonld`, plus the five EXPRESS-G functions `expressg_entity`, `expressg_schema`, `expressg_pages`, `expressg_render`, `expressg_render_error_kind`) and the `Session`, `Set`, `BatchStream` classes |
-| wasm | 43 exported functions + the `Session` class (constructor, `apply_edit`, `wire`, generated `free()`): the 40 engine operations with `population_wire_json` named so and `wire_schema`/`parse_schema` split out; `format_with_options` and the `Session` class are the v2.5.34 additions, v2.5.35 fixes the wasm32 `Session`, `shacl` / `jsonld` are the expressir#1093 additions, and `expressg_entity` / `expressg_schema` / `expressg_pages` are the expressir#1092 additions |
+| C ABI (`expr_*`) | 73 functions: the 52 engine operations (the same set as the wasm functions plus the native-only EXPRESS-G renderer, with `expr_parse_schema` for `wire_schema`, `expr_schema_inventory` for `parse_schema`, `expr_population_json` for `population_wire_json`, `expr_format_options` for `format_with_options`), the handle-based `expr_session_*` (4), `expr_set_*` (10) and `expr_batch_*` (4), plus the `expr_version`, `expr_last_error` and `expr_string_free` helpers; the seven `expr_check_sarif` / `expr_receipt_*` entries and `expr_shacl` / `expr_jsonld` are part of the engine operations |
+| PyO3 (`expressir._native`) | 54 pyfunctions (the 40 shared engine operations + `version` + `set_write`, including `shacl`, `jsonld`, the five EXPRESS-G functions and the seven SARIF/receipt functions) and the `Session`, `Set`, `BatchStream` classes |
+| wasm | 50 exported functions + the `Session` class (constructor, `apply_edit`, `wire`, generated `free()`): the engine operations with `population_wire_json` named so and `wire_schema`/`parse_schema` split out; `format_with_options` and the `Session` class are the v2.5.34 additions, v2.5.35 fixes the wasm32 `Session`, `shacl` / `jsonld` are the expressir#1093 additions, `expressg_entity` / `expressg_schema` / `expressg_pages` are the expressir#1092 additions, and `check_sarif`, `receipt_canonical`, `receipt_digest`, `receipt_build`, `receipt_signature_bytes`, `receipt_attach_signature` and `receipt_verify` are the expressir#1102 additions |
 | **TypeScript before the expressir#1010 PR** | 37 of 38 wasm functions (no `format_with_options`, no `Session`) |
-| **TypeScript at this pin (expressir#1010 + #1093 + #1092)** | **43 of 43 wasm functions** (`formatWithOptions`, `shacl`, `jsonld`, `expressgEntity`, `expressgSchema`, `expressgPages` added) and the `IncrementalSession` wrapper for the wasm `Session` class |
-| Python (`expressir-py`) | the expressir#1093 PR (expressir-py#45) exposes `shacl` / `jsonld` and the 58 engine C ABI functions; the v2.5.32–v2.5.35 exports ride the expressir#1010 PR; the expressir#1092 PR (expressir-py#46) exposes `expressg_entity` / `expressg_schema` / `expressg_pages` / `expressg_render` and the typed renderer errors |
+| **TypeScript at this pin (expressir#1010 + #1093 + #1092 + #1102)** | **50 of 50 wasm functions** (`formatWithOptions`, `shacl`, `jsonld`, `expressgEntity`, `expressgSchema`, `expressgPages` and the seven SARIF/receipt exports added) and the `IncrementalSession` wrapper for the wasm `Session` class |
+| Python (`expressir-py`) | the expressir#1093 PR (expressir-py#45) exposes `shacl` / `jsonld` and the 58 engine C ABI functions; the v2.5.32–v2.5.35 exports ride the expressir#1010 PR; the expressir#1092 PR (expressir-py#46) exposes `expressg_entity` / `expressg_schema` / `expressg_pages` / `expressg_render` and the typed renderer errors; the expressir#1102 PR (expressir-py#47) exposes the seven SARIF/receipt functions |
 
 The C ABI's `expr_session_*` handle family, `expr_set_*` /
 `expr_batch_*` and PyO3 `schema_inventory` / `set_write` / `Set` /
@@ -58,6 +58,13 @@ class instead.
 | Format | Ruby `Core.format_model_hash(wire, no_remarks, keep_untagged_remarks)` · C `expr_format(wire, no_remarks)`, `expr_format_options(wire, no_remarks, keep_untagged_remarks)` · wasm `format`, `format_with_options` (v2.5.34) | `format` | `format`, `formatWithOptions` (new) | None in the engine (v2.5.34 exports the option pair on the C ABI, PyO3 and wasm; the Python `format_options` wrapper rides its PR). `keepUntaggedRemarks` is observable when `noRemarks` is set: the tagged annotation blocks are stripped and the source's own `--` comments kept. `formatWithOptions(wire, noRemarks, false)` equals `format(wire, noRemarks)` |
 | Checker (findings: id/severity/schema/message) | Ruby `Core.check_model_hash` (`CheckNote`) · C `expr_check` · wasm `check` | `check` | `check` | None — the finding JSON carries the same id/severity/schema/message fields |
 | Resolve references | Ruby `Core.resolve_model_hash` · C `expr_resolve` · wasm `resolve` | `resolve` (new) | `resolve` (new) | None |
+| SARIF 2.1.0 report of checker findings | Ruby `Express::CheckSarif` (pure Ruby; `validate check --format sarif`) · C `expr_check_sarif` · wasm `check_sarif` | `check_sarif` (expressir-py#46) | `checkSarif` (expressir#1102) | None (wasm/TS). Byte-identical to the Ruby goldens in `test/fixtures/sarif/` (schema-fallback and `nodeRegions` lanes, clean, dialect 1994, construct-rich). Options: `toolVersion`, `cwd`, `sources`, `pretty`, `nodeRegions` |
+| Validation receipts — canonical JSON + digest | Ruby `Receipt.generate`, `ValidationReceipt.digest_for` · C `expr_receipt_canonical`, `expr_receipt_digest` · wasm `receipt_canonical`, `receipt_digest` | `receipt_canonical`, `receipt_digest` (expressir-py#46) | `receiptCanonical`, `receiptDigest` (expressir#1102) | None (wasm/TS): sorted keys, compact separators, SHA-256 of the canonical bytes |
+| Validation receipts — build + verify | Ruby `ValidationReceipt.generate` / `verify_json` · C `expr_receipt_build`, `expr_receipt_verify` · wasm `receipt_build`, `receipt_verify` | `receipt_build`, `receipt_verify` (expressir-py#46) | `receiptBuild`, `receiptVerify` (expressir#1102) | None (wasm/TS). Byte-identical receipts and verification reports against `test/fixtures/receipt/` (single/multi-file, clean, dialect 1994, construct-rich; tamper/missing/changed-source paths) |
+| Validation receipts — Ed25519 signing boundary | C `expr_receipt_signature_bytes`, `expr_receipt_attach_signature` · wasm equivalents | `receipt_signature_bytes`, `receipt_attach_signature`, `receipt_verify(..., signature_valid=...)` | `receiptSignatureBytes`, `receiptAttachSignature`, `receiptVerify(..., { signatureValid })` (expressir#1102) | None: the core adds no crypto dependency. Node `crypto` / WebCrypto Ed25519 sign or verify the exact canonical bytes from `receiptSignatureBytes` (or Python `cryptography`), and the verdict is passed back as `signatureValid`; absent keeps Ruby's no-key `missing_key` status. Structure/alg/base64 checks are in the core |
+| Workspace-manifest receipt (`expressir receipt MANIFEST`), doctor, LER packages, manifests | Ruby `Receipt`, `Package`, `SchemaManifest`, `Commands::Doctor` (CLI/Ruby orchestration) | — | — | By design (orchestration): YAML manifests, dataset/mapping validators and filesystem/archive flows; core primitives they compose (`check`, `receipt_digest`, P21 validation) are exposed |
+| SMRL XML index, changes import/validate | Ruby `Express::SmrlXml`, `Changes` (CLI/Ruby orchestration) | — | — | By design (orchestration): corpus indexing and eengine changes import stay in the CLI |
+| GitHub Action (SARIF upload/summary) | `action.yml` wrapping `validate check --format sarif` | — | — | By design: composite CI wrapper over the CLI, not an engine surface |
 | Typed model objects | Ruby `Core.parse_to_model`, `parse_to_model_attached`, `Set#hydrate_one` | — | — | By design: bindings consume the wire JSON (no node objects) |
 | Population structural parse | Ruby `P21::Parser` (pure Ruby) · C `expr_parse_population` · wasm `parse_population` | `parse_population` | `parsePopulation` | None |
 | Population validate (entity inventory) | Ruby `P21::Validator` (pure Ruby) · C `expr_validate_population` · wasm `validate_population` | `validate_population` | `validatePopulation` | None |
@@ -96,6 +103,51 @@ class instead.
 | Schema compare | Ruby `Express::SchemaCompare` (pure Ruby) · C `expr_schema_compare` · wasm `schema_compare` | — | `schemaCompare` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. Two schema nodes in, `{ deltas }` envelope out |
 | Schema patch | Ruby `Express::SchemaPatch` (pure Ruby) · C `expr_schema_patch` · wasm `schema_patch` | — | `schemaPatch` (new) | None in the engine (v2.5.32); Python wrapper rides its own PR. Base schema node + compare envelope in, revised schema node out |
 | SMRL XML index / listing | Ruby `Express::SmrlXml`, `Express::Listing` (pure Ruby) | — | — | Ruby-only: no Rust implementation exists |
+
+## SARIF and validation receipts (expressir#1102)
+
+Engine expressir-rs PR #1102 adds the SARIF 2.1.0 renderer
+(`src/sarif.rs`, a port of `Express::CheckSarif`), the validation
+receipt engine (`src/receipt.rs`, a port of `ValidationReceipt`) and
+seven wasm exports (`check_sarif`, `receipt_canonical`,
+`receipt_digest`, `receipt_build`, `receipt_signature_bytes`,
+`receipt_attach_signature`, `receipt_verify`); the vendored wasm under
+`vendor/expressir-wasm` is rebuilt from that branch. The core checker
+records the offending node pointer per finding internally (the `check`
+finding shape is unchanged), so receipts carry the Ruby walk's line and
+byte column and `nodeRegions: true` reproduces the Ruby-walk SARIF
+regions.
+
+- `checkSarif(wire, findings = null, dialect = null, options = {})` —
+  SARIF 2.1.0 JSON text. `findings` null runs the core checker
+  (`dialect` `"1994"` / `"2004"`); `options` carries `toolVersion`,
+  `cwd`, `sources` (`{path: source}` keyed by schema `file`), `pretty`
+  and `nodeRegions`.
+- `receiptCanonical(value)`, `receiptDigest(value)` — canonical JSON
+  and its SHA-256 hex.
+- `receiptBuild(files, options)` — `files` is `[{path, source}]` (the
+  recorded display path + source) or `{path: source}`; `options`:
+  `dialect`, `toolVersion`, `grammarDigest`, `generatedAt`. Returns
+  the parsed canonical receipt.
+- `receiptSignatureBytes(receipt)`, `receiptAttachSignature(receipt,
+  signature, alg = "ed25519")` — the exact Ed25519 signing message and
+  the attachment step.
+- `receiptVerify(receipt, { files, verifySignature, signatureValid,
+  cwd })` — digest, file digests, re-run findings/summary equality and
+  signature structure; `signatureValid` is the host's Ed25519 verdict
+  over `receiptSignatureBytes` (Node `crypto` and WebCrypto support
+  Ed25519), absent keeps the Ruby no-key `missing_key` status.
+
+Orchestration stays in the Ruby CLI: `doctor`, LER packages, manifests,
+the workspace-manifest receipt, the SMRL XML index, changes import and
+the GitHub Action (see the audit table above, which marks every tier
+core API vs orchestration).
+
+Tests: `test/runtime.test.mjs` asserts byte-identical SARIF (both
+lanes, dialect 1994, options/errors) and receipt / verification-report
+goldens from `test/fixtures/sarif/` and `test/fixtures/receipt/`, the
+canonical/digest helpers, signing-boundary statuses and the
+tamper/missing/changed-source paths.
 
 ## SHACL and JSON-LD (expressir#1093)
 

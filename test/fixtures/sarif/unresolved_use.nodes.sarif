@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Expressir",
+          "version": "2.5.54",
+          "informationUri": "https://github.com/expressir/expressir",
+          "rules": [
+            {
+              "id": "check_unresolved_ref",
+              "shortDescription": {
+                "text": "Reference does not resolve to a declared item."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "10"
+              }
+            }
+          ]
+        }
+      },
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "interface schema 'nonexistent_schema' not found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "unresolved_use.exp"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 3,
+                  "endLine": 2,
+                  "endColumn": 45
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "schema_with_unresolved_use"
+          }
+        },
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "unresolved reference 'nonexistent_schema'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "unresolved_use.exp"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 12,
+                  "endLine": 2,
+                  "endColumn": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "schema_with_unresolved_use"
+          }
+        }
+      ]
+    }
+  ]
+}

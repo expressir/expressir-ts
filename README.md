@@ -55,16 +55,18 @@ consume, the same shape the C ABI's `expr_parse_schema` returns);
 
 ## Exported surface
 
-All 43 exported functions and the `Session` class of the vendored wasm
+All 50 exported functions and the `Session` class of the vendored wasm
 build (expressir-rs v2.5.37 + SHACL/JSON-LD PR #321 + OWL 2 parity PR
-#326, `000cd12`) are wrapped: the 40 prior functions plus the three
-EXPRESS-G DIM 0.2 emitters.
+#326 + EXPRESS-G DIM 0.2 PR #324 + SARIF/receipts PR #325) are wrapped:
+the 40 prior functions plus the three EXPRESS-G DIM 0.2 emitters and the
+seven SARIF/receipt exports.
 
 | Area | Functions |
 |---|---|
 | Schema | `wireSchema`, `parseSchema`, `attachRemarks`, `format`, `formatWithOptions`, `check`, `resolve`, `flattenSchema`, `concatSchema`, `coverage`, `scanAscii`, `scanRemarks` |
 | Session | `IncrementalSession` (class: `applyEdit`, `wire`, `close`) |
 | Interop & schema compare | `xsdXml`, `jsonSchema`, `owl`, `shacl`, `jsonld`, `expressgEntity`, `expressgSchema`, `expressgPages`, `interfaceDot`, `schemaCompare`, `schemaPatch` |
+| SARIF & receipts | `checkSarif`, `receiptCanonical`, `receiptDigest`, `receiptBuild`, `receiptSignatureBytes`, `receiptAttachSignature`, `receiptVerify` |
 | Population & P28 | `parsePopulation`, `validatePopulation`, `parsePopulationRecovering`, `roundTripPopulation`, `populationWireJson`, `diffPopulation`, `typePopulation`, `validatePopulationSemantic`, `uosXml`, `uosParse`, `documentParse`, `xref` |
 | Evaluator | `evalExpression`, `evalCall`, `evalRulesCheck`, `evalPopulationCheck`, `evalBuiltin` |
 | LSP | `lspSymbols`, `lspInventory`, `lspRenameEdits` |
@@ -100,6 +102,27 @@ fixtures (`test/fixtures/expressg/`). SVG rendering is not part of the
 wasm surface (it executes an external etassia executable): emit the DIM
 0.2 document and render it with etassia; the C ABI, PyO3 and native Rust
 tiers expose the renderer bridge.
+
+`checkSarif(wire, findings, dialect, options)` renders the SARIF 2.1.0
+document (`options`: `toolVersion`, `cwd`, `sources`, `pretty`,
+`nodeRegions`); `findings` null runs the core checker over the wire,
+`nodeRegions: true` marks the offending nodes instead of the schema
+declaration. `receiptBuild(files, options)` builds a clause-cited
+validation receipt (`files` is `[{path, source}]` or `{path: source}`;
+options `dialect`, `toolVersion`, `grammarDigest`, `generatedAt`);
+`receiptCanonical`/`receiptDigest` give the canonical JSON and its
+SHA-256; `receiptSignatureBytes` returns the exact bytes an Ed25519
+signature covers; `receiptAttachSignature` attaches `{alg, value}`;
+`receiptVerify(receipt, { files, verifySignature, signatureValid, cwd })`
+verifies digest, files, findings, summary and signature structure. The
+core adds no crypto dependency: the host signs or verifies
+`receiptSignatureBytes` (Node `crypto` / WebCrypto support Ed25519) and
+passes the verdict as `signatureValid`. Orchestration surfaces (`doctor`,
+LER packages, manifests, the SMRL XML index, changes import, the
+workspace-manifest receipt and the GitHub Action) stay CLI/Ruby
+surfaces — the per-tier core-vs-orchestration matrix is in
+[docs/bindings-parity.md](docs/bindings-parity.md) and expressir-rs
+`docs/distribution.md`.
 
 `formatWithOptions(wire, noRemarks, keepUntaggedRemarks)` adds the
 formatter's `keep_untagged_remarks` pair: with `noRemarks` set,

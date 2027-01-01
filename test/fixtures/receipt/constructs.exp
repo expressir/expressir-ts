@@ -1,0 +1,15 @@
+SCHEMA constructs;
+  CONSTANT
+    c : INTEGER := 1;
+  END_CONSTANT;
+  TYPE colour = ENUMERATION OF (red, green);
+  END_TYPE;
+  TYPE name = STRING;
+  END_TYPE;
+  ENTITY thing;
+    tint : colour;
+    label : name;
+  WHERE
+    WR1 : SIZEOF(label) > 0;
+  END_ENTITY;
+END_SCHEMA;

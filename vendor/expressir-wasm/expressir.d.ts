@@ -25,6 +25,8 @@ export function attach_remarks(wire_json: string, source: string, annotations: b
 
 export function check(wire_json: string, dialect?: string | null): string;
 
+export function check_sarif(wire_json: string, findings_json?: string | null, options_json?: string | null, dialect?: string | null): string;
+
 export function concat_schema(repository_wire: string, root_id: string): string;
 
 export function coverage(wire_json: string, skip_types_json: string): string;
@@ -76,6 +78,18 @@ export function parse_population_recovering(source: string): string;
 export function parse_schema(source: string): string;
 
 export function population_wire_json(source: string): string;
+
+export function receipt_attach_signature(receipt_json: string, alg: string, value: string): string;
+
+export function receipt_build(input_json: string): string;
+
+export function receipt_canonical(value_json: string): string;
+
+export function receipt_digest(value_json: string): string;
+
+export function receipt_signature_bytes(receipt_json: string): string;
+
+export function receipt_verify(receipt_json: string, options_json?: string | null): string;
 
 export function resolve(wire_json: string): string;
 

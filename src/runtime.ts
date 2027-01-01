@@ -28,6 +28,18 @@ interface WasmExpressir {
     keep_untagged_remarks: boolean,
   ): string;
   check(wire_json: string, dialect: string | null): string;
+  check_sarif(
+    wire_json: string,
+    findings_json: string | null,
+    options_json: string | null,
+    dialect: string | null,
+  ): string;
+  receipt_canonical(value_json: string): string;
+  receipt_digest(value_json: string): string;
+  receipt_build(input_json: string): string;
+  receipt_signature_bytes(receipt_json: string): string;
+  receipt_attach_signature(receipt_json: string, alg: string, value: string): string;
+  receipt_verify(receipt_json: string, options_json: string | null): string;
   resolve(wire_json: string): string;
   parse_population(source: string): string;
   validate_population(entities_json: string, source: string): string;
@@ -207,6 +219,173 @@ export function check(
 ): Finding[] {
   const wireJson = typeof wire === "string" ? wire : JSON.stringify(wire);
   return parseJson(wasm().check(wireJson, dialect), "findings");
+}
+
+/** The `checkSarif` options (the engine's SARIF option object). */
+export interface CheckSarifOptions {
+  /** Driver version override (default: the engine version). */
+  toolVersion?: string | null;
+  /** Artifact URI base (the Ruby `Dir.pwd`); absent keeps paths as given. */
+  cwd?: string | null;
+  /** Source text keyed by the wire's schema `file` path — supplies the
+   * SARIF regions (unreadable/absent paths yield region-less results). */
+  sources?: Record<string, string> | string | null;
+  /** Pretty-printed JSON (the Ruby default true); false emits compact. */
+  pretty?: boolean;
+  /** Mark the core checker's offending nodes instead of the schema
+   * declaration (the Ruby-walk lane); default false. */
+  nodeRegions?: boolean;
+}
+
+/** Renders the checker findings over a wire as a SARIF 2.1.0 document
+ * (the Ruby `Express::CheckSarif` / `validate check --format sarif`).
+ * `findings` null runs the core checker over the wire (`dialect`
+ * `"1994"` or `"2004"`, like `check`); otherwise it is the `check(...)`
+ * finding array. Returns the SARIF JSON text. */
+export function checkSarif(
+  wire: Record<string, unknown> | string,
+  findings: Finding[] | string | null = null,
+  dialect: string | null = null,
+  options: CheckSarifOptions = {},
+): string {
+  const optionObject: Record<string, unknown> = {};
+  if (options.toolVersion != null) optionObject.tool_version = options.toolVersion;
+  if (options.cwd != null) optionObject.cwd = options.cwd;
+  if (options.sources != null) {
+    optionObject.sources =
+      typeof options.sources === "string"
+        ? JSON.parse(options.sources)
+        : options.sources;
+  }
+  if (options.pretty !== undefined) optionObject.pretty = options.pretty;
+  if (options.nodeRegions !== undefined) optionObject.node_regions = options.nodeRegions;
+  const optionsJson =
+    Object.keys(optionObject).length > 0 ? JSON.stringify(optionObject) : null;
+  const findingsJson =
+    findings == null
+      ? null
+      : typeof findings === "string"
+        ? findings
+        : JSON.stringify(findings);
+  return wasm().check_sarif(wireJsonOf(wire), findingsJson, optionsJson, dialect);
+}
+
+/** One receipt input file: the recorded display path and its source text. */
+export interface ReceiptFile {
+  path: string;
+  source: string;
+}
+
+/** Receipt inputs: `[{path, source}]` entries or a `{path: source}` map. */
+export type ReceiptFiles = ReceiptFile[] | Record<string, string>;
+
+export interface ReceiptBuildOptions {
+  /** ISO 10303-11 edition: "1994"/"2004" or "10303-11:1994"/"10303-11:2004". */
+  dialect?: string | null;
+  /** Tool version recorded in `tool.version` (default: the engine version). */
+  toolVersion?: string | null;
+  /** Grammar digest override (default: the embedded grammar's SHA-256). */
+  grammarDigest?: string | null;
+  /** ISO 8601 UTC timestamp; omitted keeps the receipt deterministic. */
+  generatedAt?: string | null;
+}
+
+export type Receipt = Record<string, unknown>;
+
+export interface ReceiptVerification {
+  verified: boolean;
+  checks: Record<string, unknown>;
+  errors: string[];
+}
+
+export interface ReceiptVerifyOptions {
+  /** Current sources matched to the recorded paths (basename/order). */
+  files?: ReceiptFiles | null;
+  /** Require a signature to be present (the Ruby `--verify-signature`). */
+  verifySignature?: boolean;
+  /** The host's Ed25519 verdict over `receiptSignatureBytes(receipt)`:
+   * true → verified, false → invalid; absent keeps the Ruby no-key
+   * `missing_key` status. */
+  signatureValid?: boolean | null;
+  /** Directory the current/recorded paths are displayed against. */
+  cwd?: string | null;
+}
+
+function jsonTextOf(value: unknown): string {
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+/** Canonical JSON of any JSON value (the Ruby `Receipt.generate`):
+ * recursively sorted object keys, UTF-8, compact separators. */
+export function receiptCanonical(value: unknown): string {
+  return wasm().receipt_canonical(jsonTextOf(value));
+}
+
+/** SHA-256 hex of the canonical JSON of `value` (the Ruby
+ * `ValidationReceipt.digest_for`). */
+export function receiptDigest(value: unknown): string {
+  return wasm().receipt_digest(jsonTextOf(value));
+}
+
+/** Builds a clause-cited validation receipt (the Ruby
+ * `ValidationReceipt.generate`): clause-cited findings with 1-based line
+ * and byte column, file digests, summary and `receipt_digest`.
+ * `receiptCanonical(receipt)` gives the exact canonical bytes. Ed25519
+ * signing is the host's step over `receiptSignatureBytes`. */
+export function receiptBuild(
+  files: ReceiptFiles,
+  options: ReceiptBuildOptions = {},
+): Receipt {
+  const payload: Record<string, unknown> = { files };
+  if (options.dialect != null) payload.dialect = options.dialect;
+  if (options.toolVersion != null) payload.tool_version = options.toolVersion;
+  if (options.grammarDigest != null) payload.grammar_digest = options.grammarDigest;
+  if (options.generatedAt != null) payload.generated_at = options.generatedAt;
+  return parseJson(wasm().receipt_build(JSON.stringify(payload)), "receipt");
+}
+
+/** The exact canonical UTF-8 bytes an Ed25519 signature covers: the
+ * canonical receipt without `signature` (including `receipt_digest`). */
+export function receiptSignatureBytes(receipt: Receipt | string): string {
+  return wasm().receipt_signature_bytes(wireJsonOf(receipt));
+}
+
+/** Attaches `{alg, value}` (`signature` is the base64 Ed25519 signature
+ * over `receiptSignatureBytes(receipt)`) and returns the signed receipt. */
+export function receiptAttachSignature(
+  receipt: Receipt | string,
+  signature: string,
+  alg = "ed25519",
+): Receipt {
+  return parseJson(
+    wasm().receipt_attach_signature(wireJsonOf(receipt), alg, signature),
+    "signed receipt",
+  );
+}
+
+/** Verifies a receipt (the Ruby `ValidationReceipt.verify_json`):
+ * digest, file digests, re-run findings/summary equality and signature
+ * structure. `signatureValid` is the host's Ed25519 verdict over
+ * `receiptSignatureBytes`. */
+export function receiptVerify(
+  receipt: Receipt | string,
+  options: ReceiptVerifyOptions = {},
+): ReceiptVerification {
+  const optionObject: Record<string, unknown> = {};
+  if (options.files != null) optionObject.files = options.files;
+  if (options.verifySignature !== undefined) {
+    optionObject.verify_signature = options.verifySignature;
+  }
+  if (options.signatureValid !== undefined && options.signatureValid !== null) {
+    optionObject.signature_valid = options.signatureValid;
+  }
+  if (options.cwd != null) optionObject.cwd = options.cwd;
+  const optionsJson =
+    Object.keys(optionObject).length > 0 ? JSON.stringify(optionObject) : null;
+  return parseJson(
+    wasm().receipt_verify(wireJsonOf(receipt), optionsJson),
+    "receipt verification",
+  ) as ReceiptVerification;
 }
 
 /** Parses an ISO-10303-21 population into its structural inventory. */
