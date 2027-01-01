@@ -939,7 +939,13 @@ test("expressgEntity renders the Ruby-canonical entity DIM 0.2 documents", () =>
   for (const stem of ["annex_j1", "annex_j2", "annex_j3", "annex_j4"]) {
     assertExpressgGolden(expressgEntity(expressgWire(stem)), `${stem}.entity.json`);
   }
-  for (const stem of ["features", "decl", "simples"]) {
+  for (const stem of [
+    "features",
+    "decl",
+    "simples",
+    "annex_d_branches",
+    "annex_d_constraints",
+  ]) {
     assertExpressgGolden(expressgEntity(expressgWire(stem)), `${stem}.entity.json`);
   }
   const example = expressgWire("j_example1");

@@ -55,10 +55,10 @@ consume, the same shape the C ABI's `expr_parse_schema` returns);
 
 ## Exported surface
 
-All 40 exported functions and the `Session` class of the vendored wasm
+All 43 exported functions and the `Session` class of the vendored wasm
 build (expressir-rs v2.5.37 + SHACL/JSON-LD PR #321 + OWL 2 parity PR
-#326, `000cd12`) are wrapped, plus the three EXPRESS-G DIM 0.2 emitters
-(43 wrappers):
+#326, `000cd12`) are wrapped: the 40 prior functions plus the three
+EXPRESS-G DIM 0.2 emitters.
 
 | Area | Functions |
 |---|---|
