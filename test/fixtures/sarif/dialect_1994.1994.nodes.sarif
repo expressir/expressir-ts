@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Expressir",
+          "version": "2.5.54",
+          "informationUri": "https://github.com/expressir/expressir",
+          "rules": [
+            {
+              "id": "check_dialect_2004_only",
+              "shortDescription": {
+                "text": "Declaration is not part of ISO 10303-11:1994."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "8.4.1, 8.4.2, 9, Annex G"
+              }
+            }
+          ]
+        }
+      },
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "ruleId": "check_dialect_2004_only",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "dialect 10303-11:1994: colour: EXTENSIBLE is not part of ISO 10303-11:1994 (2004 edition, 8.4.1/8.4.2)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dialect_1994.exp"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 6,
+                  "endLine": 2,
+                  "endColumn": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "dialect_demo"
+          }
+        }
+      ]
+    }
+  ]
+}

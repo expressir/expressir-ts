@@ -1,0 +1,4 @@
+SCHEMA dialect_demo;
+TYPE colour = EXTENSIBLE ENUMERATION OF (red, green);
+END_TYPE;
+END_SCHEMA;

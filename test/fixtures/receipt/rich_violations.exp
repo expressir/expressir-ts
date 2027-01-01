@@ -1,0 +1,30 @@
+SCHEMA rich_violations;
+  USE FROM missing_schema;
+
+  CONSTANT
+    c : missing_const_type := 1;
+  END_CONSTANT;
+
+  TYPE bad_select = SELECT (ghost_type, ok_type);
+  END_TYPE;
+  TYPE ok_type = INTEGER;
+  END_TYPE;
+
+  ENTITY base;
+    x : REAL;
+  WHERE
+    bad_where : x > 0;
+  END_ENTITY;
+
+  ENTITY sub SUBTYPE OF (ghost_super, base);
+    items : LIST [5:2] OF STRING;
+    x : INTEGER;
+  DERIVE
+    y : LIST [4:1] OF INTEGER := [1];
+  INVERSE
+    inv : missing_entity FOR missing_attr;
+  UNIQUE
+    u1 : x;
+    u1 : x;
+  END_ENTITY;
+END_SCHEMA;

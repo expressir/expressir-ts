@@ -11,6 +11,7 @@ import {
   format,
   formatWithOptions,
   check,
+  checkSarif,
   parsePopulation,
   validatePopulation,
   flattenSchema,
@@ -40,6 +41,12 @@ import {
   expressgEntity,
   expressgSchema,
   expressgPages,
+  receiptCanonical,
+  receiptDigest,
+  receiptBuild,
+  receiptSignatureBytes,
+  receiptAttachSignature,
+  receiptVerify,
   interfaceDot,
   evalExpression,
   evalCall,
@@ -1060,4 +1067,190 @@ test("the wasm surface exposes EXPRESS-G DIM emission only (no etassia renderer)
   // SVG rendering executes an external etassia executable, which the
   // wasm surface cannot do: it is exposed on the native tiers only.
   assert.equal(typeof runtime.expressgRender, "undefined");
+});
+
+// --- SARIF 2.1.0 and clause-cited validation receipts (expressir#1102) ---
+
+const SARIF_TOOL_VERSION = "2.5.54";
+
+const wireWithFile = (source, path) => {
+  const wire = wireSchema(source);
+  wire.schemas[0].file = path;
+  return wire;
+};
+
+test("checkSarif matches the Ruby canonical fixtures", () => {
+  const dir = join(here, "fixtures", "sarif");
+  for (const stem of ["clean_schema", "constructs", "rich_violations", "unresolved_use"]) {
+    const source = readLf(join(dir, `${stem}.exp`));
+    const wire = wireWithFile(source, `${stem}.exp`);
+    const sources = { [`${stem}.exp`]: source };
+    const sarif = checkSarif(wire, null, null, {
+      toolVersion: SARIF_TOOL_VERSION,
+      sources,
+    });
+    assert.equal(sarif, readLf(join(dir, `${stem}.sarif`)), stem);
+    const noded = checkSarif(wire, null, null, {
+      toolVersion: SARIF_TOOL_VERSION,
+      sources,
+      nodeRegions: true,
+    });
+    assert.equal(noded, readLf(join(dir, `${stem}.nodes.sarif`)), stem);
+    assert.equal(
+      checkSarif(wire, check(wire), null, {
+        toolVersion: SARIF_TOOL_VERSION,
+        sources,
+      }),
+      sarif,
+    );
+  }
+  const source = readLf(join(dir, "dialect_1994.exp"));
+  const wire = wireWithFile(source, "dialect_1994.exp");
+  const sources = { "dialect_1994.exp": source };
+  assert.equal(
+    checkSarif(wire, null, "1994", { toolVersion: SARIF_TOOL_VERSION, sources }),
+    readLf(join(dir, "dialect_1994.1994.sarif")),
+  );
+  assert.equal(
+    checkSarif(wire, null, "1994", {
+      toolVersion: SARIF_TOOL_VERSION,
+      sources,
+      nodeRegions: true,
+    }),
+    readLf(join(dir, "dialect_1994.1994.nodes.sarif")),
+  );
+});
+
+test("checkSarif options and errors", () => {
+  const source =
+    "SCHEMA demo; USE FROM missing_schema; ENTITY e; x : STRING; END_ENTITY; END_SCHEMA;\n";
+  const wire = wireWithFile(source, "demo.exp");
+  const compact = checkSarif(wire, null, null, {
+    toolVersion: "9.9.9",
+    sources: { "demo.exp": source },
+    pretty: false,
+    nodeRegions: true,
+  });
+  assert.ok(!compact.includes("\n"));
+  const doc = JSON.parse(compact);
+  assert.equal(doc.runs[0].tool.driver.version, "9.9.9");
+  assert.equal(
+    doc.runs[0].results[0].locations[0].physicalLocation.region.startLine,
+    1,
+  );
+  assert.ok(checkSarif(wire, null, "1994", { pretty: false }).length > 0);
+  assert.throws(() => checkSarif("{not json"));
+  assert.throws(() => checkSarif(wire, "{not json"));
+});
+
+const RECEIPT_CASES = [
+  ["clean_schema", ["clean_schema"], null],
+  ["constructs", ["constructs"], null],
+  ["dialect_1994", ["dialect_1994"], "10303-11:1994"],
+  ["rich_violations", ["rich_violations"], null],
+  ["two_files", ["clean_schema", "unresolved_use"], null],
+  ["unresolved_use", ["unresolved_use"], null],
+];
+
+const receiptDir = () => join(here, "fixtures", "receipt");
+
+test("receipts match the Ruby canonical fixtures byte for byte", () => {
+  const dir = receiptDir();
+  for (const [stem, names, dialect] of RECEIPT_CASES) {
+    const goldenText = readLf(join(dir, `${stem}.receipt.json`));
+    const version = JSON.parse(goldenText).tool.version;
+    const files = names.map((name) => ({
+      path: `${name}.exp`,
+      source: readLf(join(dir, `${name}.exp`)),
+    }));
+    const receipt = receiptBuild(files, { dialect, toolVersion: version });
+    assert.equal(receiptCanonical(receipt), goldenText, stem);
+    const report = receiptVerify(goldenText, { files });
+    assert.equal(
+      receiptCanonical(report),
+      readLf(join(dir, `${stem}.verify.json`)),
+      stem,
+    );
+  }
+});
+
+test("receipt canonical, digest and clause citations", () => {
+  assert.equal(
+    receiptCanonical({ b: 1, a: [{ z: 0, y: 1 }] }),
+    '{"a":[{"y":1,"z":0}],"b":1}',
+  );
+  assert.equal(receiptDigest({ b: 1, a: 2 }), receiptDigest({ a: 2, b: 1 }));
+  assert.equal(
+    receiptDigest({ b: 1, a: 2 }),
+    "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772",
+  );
+  const source =
+    "SCHEMA demo;\n  USE FROM missing_schema;\n  ENTITY e; x : STRING; END_ENTITY;\nEND_SCHEMA;\n";
+  const receipt = receiptBuild([{ path: "demo.exp", source }], {
+    toolVersion: "9.9.9",
+  });
+  const finding = receipt.findings[0];
+  assert.equal(finding.id, "check_unresolved_ref");
+  assert.equal(finding.clause, "10.2, 12.7.1");
+  assert.equal(finding.line, 2);
+  assert.equal(finding.column, 3);
+  assert.equal(finding.path, "demo.exp");
+  assert.deepEqual(receipt.summary, {
+    errors: 2,
+    warnings: 0,
+    notes: 0,
+    total: 2,
+    ok: false,
+  });
+  const unsigned = { ...receipt };
+  delete unsigned.receipt_digest;
+  assert.equal(receiptDigest(unsigned), receipt.receipt_digest);
+  assert.throws(() => receiptCanonical("{not json"));
+  assert.throws(() => receiptBuild([]));
+  assert.throws(() => receiptBuild([{ path: "demo.exp", source }], { dialect: "bogus" }));
+});
+
+test("receipt signing boundary and verification errors", () => {
+  const dir = receiptDir();
+  const goldenText = readLf(join(dir, "unresolved_use.receipt.json"));
+  const receipt = JSON.parse(goldenText);
+  const files = [
+    { path: "unresolved_use.exp", source: readLf(join(dir, "unresolved_use.exp")) },
+  ];
+  assert.equal(receiptSignatureBytes(receipt), goldenText);
+  const signature = Buffer.alloc(64).toString("base64");
+  const signed = receiptAttachSignature(receipt, signature);
+  assert.deepEqual(signed.signature, { alg: "ed25519", value: signature });
+  assert.equal(receiptSignatureBytes(signed), goldenText);
+
+  const verified = receiptVerify(signed, { files, signatureValid: true });
+  assert.equal(verified.verified, true);
+  assert.equal(verified.checks.signature, "verified");
+  assert.equal(verified.checks.receipt_digest, "ok");
+  assert.equal(verified.checks.findings, "match");
+  assert.equal(verified.checks.summary, "match");
+
+  const rejected = receiptVerify(signed, { files, signatureValid: false });
+  assert.equal(rejected.verified, false);
+  assert.equal(rejected.checks.signature, "invalid");
+
+  const noKey = receiptVerify(signed, { files });
+  assert.equal(noKey.checks.signature, "missing_key");
+
+  const unsigned = receiptVerify(goldenText, { files, verifySignature: true });
+  assert.equal(unsigned.checks.signature, "unsigned");
+
+  const missing = receiptVerify(goldenText);
+  assert.equal(missing.checks.files[0].status, "missing");
+  assert.equal(missing.checks.findings, "skipped");
+
+  const tampered = JSON.parse(goldenText);
+  tampered.findings[0].message = "rewritten";
+  const report = receiptVerify(tampered, { files });
+  assert.equal(report.verified, false);
+  assert.equal(report.checks.receipt_digest, "mismatch");
+  assert.equal(report.checks.findings, "mismatch");
+
+  assert.throws(() => receiptVerify("{not json"));
+  assert.throws(() => receiptAttachSignature("{not json", signature));
 });

@@ -2,3 +2,7 @@
 test/fixtures/shacl/* -text
 # EXPRESS-G golden outputs: byte-exact Ruby-generated text (LF).
 test/fixtures/expressg/* -text
+
+# SARIF and receipt golden outputs are Ruby-generated LF bytes (expressir#1102).
+test/fixtures/sarif/* -text
+test/fixtures/receipt/* -text

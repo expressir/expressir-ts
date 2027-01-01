@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Expressir",
+          "version": "2.5.54",
+          "informationUri": "https://github.com/expressir/expressir",
+          "rules": [
+            {
+              "id": "check_agg_type",
+              "shortDescription": {
+                "text": "Aggregate attribute bounds are inverted (lower bound exceeds upper bound)."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "8.2"
+              }
+            },
+            {
+              "id": "check_constant_type",
+              "shortDescription": {
+                "text": "Constant type does not resolve to a visible type or entity."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "9.4"
+              }
+            },
+            {
+              "id": "check_expr_unique_duplicate",
+              "shortDescription": {
+                "text": "Duplicate UNIQUE rule label."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "9.4"
+              }
+            },
+            {
+              "id": "check_inverse_entity",
+              "shortDescription": {
+                "text": "INVERSE target is not an entity."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "9.2.1.3"
+              }
+            },
+            {
+              "id": "check_select_named_type",
+              "shortDescription": {
+                "text": "SELECT item does not name an existing TYPE or ENTITY."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "8.4.2"
+              }
+            },
+            {
+              "id": "check_subtype_ref",
+              "shortDescription": {
+                "text": "Subtype entity named in SUBTYPE OF does not exist."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "9.2.3.1"
+              }
+            },
+            {
+              "id": "check_unique_name_pattern",
+              "shortDescription": {
+                "text": "UNIQUE rule label does not follow the UR<n> pattern."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "check_unresolved_ref",
+              "shortDescription": {
+                "text": "Reference does not resolve to a declared item."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "clause": "10"
+              }
+            },
+            {
+              "id": "check_where_name_pattern",
+              "shortDescription": {
+                "text": "WHERE rule label does not follow the WR<n> pattern."
+              },
+              "helpUri": "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc",
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            }
+          ]
+        }
+      },
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "interface schema 'missing_schema' not found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 3,
+                  "endLine": 2,
+                  "endColumn": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "unresolved reference 'missing_schema'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 12,
+                  "endLine": 2,
+                  "endColumn": 26
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_constant_type",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "type 'missing_const_type' of 'c' does not resolve to a type or entity"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 5,
+                  "endLine": 5,
+                  "endColumn": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "unresolved reference 'missing_const_type'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 9,
+                  "endLine": 5,
+                  "endColumn": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_select_named_type",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "In the SELECT TYPE bad_select, 'ghost_type' does not name an existing TYPE or ENTITY"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 8,
+                  "endLine": 8,
+                  "endColumn": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "unresolved reference 'ghost_type'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 29,
+                  "endLine": 8,
+                  "endColumn": 39
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_where_name_pattern",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "Entity base: WHERE label 'bad_where' is not WR<n>"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 5,
+                  "endLine": 16,
+                  "endColumn": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_subtype_ref",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "ENTITY sub: subtype 'ghost_super' not found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 10,
+                  "endLine": 19,
+                  "endColumn": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "unresolved reference 'ghost_super'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 26,
+                  "endLine": 19,
+                  "endColumn": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_agg_type",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "ENTITY sub: aggregate 'items' bounds [5:2] are inverted"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 20,
+                  "startColumn": 5,
+                  "endLine": 20,
+                  "endColumn": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_agg_type",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "ENTITY sub: aggregate 'y' bounds [4:1] are inverted"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 23,
+                  "startColumn": 5,
+                  "endLine": 23,
+                  "endColumn": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_inverse_entity",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "ENTITY sub: INVERSE 'inv' target 'missing_entity' is not an entity"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 5,
+                  "endLine": 25,
+                  "endColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "unresolved reference 'missing_entity'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 11,
+                  "endLine": 25,
+                  "endColumn": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_unresolved_ref",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "unresolved reference 'missing_attr'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 30,
+                  "endLine": 25,
+                  "endColumn": 42
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_unique_name_pattern",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "ENTITY sub: UNIQUE label 'u1' is not UR<n>"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 27,
+                  "startColumn": 5,
+                  "endLine": 27,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        },
+        {
+          "ruleId": "check_expr_unique_duplicate",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "duplicate UNIQUE label 'u1' (9.4)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 5,
+                  "endLine": 28,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations",
+            "clause": "9.4"
+          }
+        },
+        {
+          "ruleId": "check_unique_name_pattern",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "ENTITY sub: UNIQUE label 'u1' is not UR<n>"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rich_violations.exp"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 5,
+                  "endLine": 28,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "schema": "rich_violations"
+          }
+        }
+      ]
+    }
+  ]
+}
