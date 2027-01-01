@@ -1,0 +1,120 @@
+[
+  {
+    "dim": "0.2",
+    "notation": "express-g",
+    "title": "Complete schema level diagram of app (Page 1 of 1)",
+    "description": "EXPRESS-G schema level diagram of schema app (app_expg1)",
+    "graph": {
+      "id": "schema-app-page-1",
+      "layoutOptions": {
+        "elk.algorithm": "layered",
+        "elk.direction": "RIGHT",
+        "elk.spacing.nodeNode": "48",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "120"
+      },
+      "children": [
+        {
+          "id": "schema-app",
+          "width": 100,
+          "height": 40,
+          "shape": "rect",
+          "divider": true,
+          "content": [
+            {
+              "kind": "label",
+              "text": "app",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "1"
+          }
+        },
+        {
+          "id": "schema-lib",
+          "width": 100,
+          "height": 40,
+          "shape": "rect",
+          "divider": true,
+          "content": [
+            {
+              "kind": "label",
+              "text": "lib",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "2"
+          }
+        },
+        {
+          "id": "schema-lib-occ2",
+          "width": 100,
+          "height": 40,
+          "shape": "rect",
+          "divider": true,
+          "content": [
+            {
+              "kind": "label",
+              "text": "lib",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "3"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "use-app-lib",
+          "sources": [
+            "schema-app"
+          ],
+          "targets": [
+            "schema-lib"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "widget > w",
+              "placement": "middle",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "reference-app-lib",
+          "sources": [
+            "schema-app"
+          ],
+          "targets": [
+            "schema-lib-occ2"
+          ],
+          "style": "reference",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "gadget",
+              "placement": "middle",
+              "side": "below"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as runtime from "../dist/runtime.js";
 import {
   wireSchema,
   parseSchema,
@@ -36,6 +37,9 @@ import {
   owl,
   shacl,
   jsonld,
+  expressgEntity,
+  expressgSchema,
+  expressgPages,
   interfaceDot,
   evalExpression,
   evalCall,
@@ -908,4 +912,152 @@ test("IncrementalSession rejects bad spans, unparsable sources and a closed sess
   assert.throws(() => guard.wire(), /closed/);
 
   assert.throws(() => new IncrementalSession("not express at all"), /Failed/);
+});
+
+
+const EXPRESSG_FIXTURES = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "fixtures",
+  "expressg",
+);
+
+function expressgSource(stem) {
+  return readFileSync(join(EXPRESSG_FIXTURES, `${stem}.exp`), "utf8");
+}
+
+function assertExpressgGolden(actual, name) {
+  assert.equal(actual + "\n", readFileSync(join(EXPRESSG_FIXTURES, name), "utf8"), name);
+}
+
+function expressgWire(stem, attach = true) {
+  const source = expressgSource(stem);
+  const wire = wireSchema(source);
+  return attach ? attachRemarks(wire, source) : wire;
+}
+
+test("expressgEntity renders the Ruby-canonical entity DIM 0.2 documents", () => {
+  for (const stem of ["annex_j1", "annex_j2", "annex_j3", "annex_j4"]) {
+    assertExpressgGolden(expressgEntity(expressgWire(stem)), `${stem}.entity.json`);
+  }
+  for (const stem of [
+    "features",
+    "decl",
+    "simples",
+    "annex_d_branches",
+    "annex_d_constraints",
+  ]) {
+    assertExpressgGolden(expressgEntity(expressgWire(stem)), `${stem}.entity.json`);
+  }
+  const example = expressgWire("j_example1");
+  assertExpressgGolden(expressgEntity(example, "top"), "j_example1.entity.json");
+  const top = example.schemas.find((schema) => schema.id === "top");
+  assertExpressgGolden(expressgEntity(top), "lone_example1_top.entity.json");
+  const annex = expressgWire("annex_j1");
+  assertExpressgGolden(expressgEntity(annex.schemas[0]), "lone_j1.entity.json");
+
+  const simples = expressgWire("simples");
+  assertExpressgGolden(
+    expressgEntity(simples, null, { title: false, description: false }),
+    "simples.no_title.json",
+  );
+  assertExpressgGolden(
+    expressgEntity(simples, null, {
+      title: "Custom title",
+      description: "Custom desc",
+    }),
+    "simples.custom_title.json",
+  );
+  // A JSON string wire and an object wire are equivalent; false omits
+  // the title while an explicit empty string keeps it.
+  const custom = expressgEntity(simples, null, { title: "Custom title", description: "Custom desc" });
+  assert.equal(custom, expressgEntity(JSON.stringify(simples), null, { title: "Custom title", description: "Custom desc" }));
+  assert.equal(JSON.parse(custom).title, "Custom title");
+  assert.equal("title" in JSON.parse(expressgEntity(simples, null, { title: false })), false);
+  assert.equal(JSON.parse(expressgEntity(simples, null, { title: "", description: null })).title, "");
+});
+
+test("expressgSchema renders the Ruby-canonical schema-level DIM 0.2 documents", () => {
+  const example = expressgWire("j_example1");
+  assertExpressgGolden(expressgSchema(example), "j_example1.schema.json");
+  assertExpressgGolden(expressgSchema(example, "geom"), "j_example1.schema_geom.json");
+  assertExpressgGolden(
+    expressgSchema(example, null, { title: false, description: false }),
+    "j_example1.schema_no_text.json",
+  );
+  const top = example.schemas.find((schema) => schema.id === "top");
+  assertExpressgGolden(expressgSchema(top), "lone_example1_top.schema.json");
+  assertExpressgGolden(
+    expressgSchema(expressgWire("j_example2")),
+    "j_example2.schema.json",
+  );
+  const unloaded = expressgWire("schema_unloaded");
+  assertExpressgGolden(expressgSchema(unloaded), "schema_unloaded.json");
+  assertExpressgGolden(
+    expressgSchema(unloaded, null, { graph_id: "custom-graph" }),
+    "schema_unloaded.custom_graph.json",
+  );
+});
+
+test("expressgPages renders the Ruby-canonical page DIM 0.2 documents", () => {
+  const annex = expressgWire("annex_j1");
+  assertExpressgGolden(expressgPages(annex), "annex_j1.pages_default.json");
+  assertExpressgGolden(
+    expressgPages(annex, null, { max_nodes: 2 }),
+    "annex_j1.pages_max2.json",
+  );
+  assertExpressgGolden(
+    expressgPages(annex, null, { max_nodes: 2, include_schema_level: true }),
+    "annex_j1.pages_max2_schema.json",
+  );
+
+  const setTheory = expressgWire("set_theory_schema");
+  assertExpressgGolden(expressgPages(setTheory), "set_theory.pages.json");
+  assertExpressgGolden(
+    expressgPages(expressgWire("remark_app"), "app"),
+    "pages_schema_remarks.json",
+  );
+  assertExpressgGolden(expressgPages(expressgWire("anchors")), "pages_anchors.json");
+  assertExpressgGolden(
+    expressgPages(expressgWire("duplicate")),
+    "pages_duplicate_local.json",
+  );
+
+  const auto = JSON.parse(expressgPages(setTheory, null, { plan: "auto" }));
+  assert.equal(auto.length, 1);
+  assert.equal(auto[0].graph.id, "schema-set_theory_schema-page-1");
+  assert.deepEqual(JSON.parse(expressgPages(annex, null, { plan: "remarks" })), []);
+  // Without attached remarks the same wire takes the automatic plan.
+  const unattached = expressgWire("set_theory_schema", false);
+  const autoDocs = JSON.parse(expressgPages(unattached));
+  assert.equal(autoDocs.length, 1);
+  assert.equal(autoDocs[0].graph.id, "schema-set_theory_schema-page-1");
+});
+
+test("expressg options and errors follow the engine contract", () => {
+  const wire = expressgWire("annex_j1");
+  for (const func of [expressgEntity, expressgSchema, expressgPages]) {
+    assert.throws(() => func(wire, "nope"), /no schema 'nope'/);
+    assert.throws(() => func("{not json"), /wire json/);
+    assert.throws(() => func(wire, null, "{not json"), /options json/);
+  }
+  for (const func of [expressgEntity, expressgSchema]) {
+    assert.throws(() => func(wire, null, { title: 5 }), /options json: title/);
+  }
+  assert.throws(() => expressgEntity({ schemas: [] }), /no schema in the wire/);
+  assert.throws(() => expressgPages(wire, null, { max_nodes: -1 }), /max_nodes/);
+  assert.throws(
+    () => expressgPages(wire, null, { include_schema_level: "yes" }),
+    /include_schema_level/,
+  );
+  assert.throws(() => expressgPages(wire, null, { plan: "magic" }), /options json: plan/);
+  assert.throws(() => expressgSchema(wire, null, { graph_id: 5 }), /graph_id/);
+});
+
+test("the wasm surface exposes EXPRESS-G DIM emission only (no etassia renderer)", () => {
+  assert.equal(typeof runtime.expressgEntity, "function");
+  assert.equal(typeof runtime.expressgSchema, "function");
+  assert.equal(typeof runtime.expressgPages, "function");
+  // SVG rendering executes an external etassia executable, which the
+  // wasm surface cannot do: it is exposed on the native tiers only.
+  assert.equal(typeof runtime.expressgRender, "undefined");
 });

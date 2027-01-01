@@ -1,0 +1,604 @@
+{
+  "dim": "0.2",
+  "notation": "express-g",
+  "title": "Complete entity level diagram of features (Page 1 of 1)",
+  "description": "EXPRESS-G entity level diagram of schema features",
+  "graph": {
+    "id": "schema-features",
+    "layoutOptions": {
+      "elk.algorithm": "layered",
+      "elk.direction": "RIGHT",
+      "elk.spacing.nodeNode": "48",
+      "elk.layered.spacing.nodeNodeBetweenLayers": "120"
+    },
+    "children": [
+      {
+        "id": "entity-s",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "*s",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-a",
+        "width": 100,
+        "height": 60,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "(ABS)",
+            "role": "title"
+          },
+          {
+            "kind": "label",
+            "text": "a",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-b",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "b",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-c",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "c",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-s2",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "s2",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-a2",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "a2",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-b2",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "b2",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-c2",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "c2",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-ae",
+        "width": 100,
+        "height": 60,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "(AE)",
+            "role": "title"
+          },
+          {
+            "kind": "label",
+            "text": "ae",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-ex_sel",
+        "width": 112,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "bars": "left",
+        "content": [
+          {
+            "kind": "label",
+            "text": "(EX) ex_sel",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-ext_sel",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "bars": "left",
+        "content": [
+          {
+            "kind": "label",
+            "text": "ext_sel",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-ex_enum",
+        "width": 120,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "(EX) ex_enum",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-ext_enum",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "ext_enum",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-ge_sel",
+        "width": 120,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "bars": "left",
+        "content": [
+          {
+            "kind": "label",
+            "text": "(EX) *ge_sel",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-constrained",
+        "width": 120,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "content": [
+          {
+            "kind": "label",
+            "text": "*constrained",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "sc-sc_gender",
+        "width": 104,
+        "height": 40,
+        "shape": "ellipse",
+        "content": [
+          {
+            "kind": "label",
+            "text": "*sc_gender",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "sc-sc_abs",
+        "width": 100,
+        "height": 60,
+        "shape": "ellipse",
+        "content": [
+          {
+            "kind": "label",
+            "text": "(ABS)",
+            "role": "title"
+          },
+          {
+            "kind": "label",
+            "text": "sc_abs",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-INTEGER",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "INTEGER",
+            "role": "title"
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "subtype-a-0",
+        "sources": [
+          "entity-s"
+        ],
+        "targets": [
+          "entity-a"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "subtype-b-0",
+        "sources": [
+          "entity-a"
+        ],
+        "targets": [
+          "entity-b"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "1",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "subtype-c-0",
+        "sources": [
+          "entity-a"
+        ],
+        "targets": [
+          "entity-c"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "subtype-a2-0",
+        "sources": [
+          "entity-s2"
+        ],
+        "targets": [
+          "entity-a2"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "subtype-b2-0",
+        "sources": [
+          "entity-a2"
+        ],
+        "targets": [
+          "entity-b2"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "&",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "subtype-c2-0",
+        "sources": [
+          "entity-a2"
+        ],
+        "targets": [
+          "entity-c2"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-a-x",
+        "sources": [
+          "entity-a"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "*x",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "select-ex_sel-a",
+        "sources": [
+          "type-ex_sel"
+        ],
+        "targets": [
+          "entity-a"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "select-ex_sel-b",
+        "sources": [
+          "type-ex_sel"
+        ],
+        "targets": [
+          "entity-b"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "extend-ext_sel",
+        "sources": [
+          "type-ex_sel"
+        ],
+        "targets": [
+          "type-ext_sel"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "select-ext_sel-c",
+        "sources": [
+          "type-ext_sel"
+        ],
+        "targets": [
+          "entity-c"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "extend-ext_enum",
+        "sources": [
+          "type-ex_enum"
+        ],
+        "targets": [
+          "type-ext_enum"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "type-constrained-repr",
+        "sources": [
+          "type-constrained"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "sc-sc_gender-super",
+        "sources": [
+          "sc-sc_gender"
+        ],
+        "targets": [
+          "entity-s"
+        ],
+        "style": "dependency",
+        "line": "dashed",
+        "ends": {
+          "target": "open-arrow"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "sc-sc_gender-total-b",
+        "sources": [
+          "sc-sc_gender"
+        ],
+        "targets": [
+          "entity-b"
+        ],
+        "style": "dependency",
+        "line": "solid",
+        "ends": {
+          "target": "open-arrow"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "sc-sc_gender-total-c",
+        "sources": [
+          "sc-sc_gender"
+        ],
+        "targets": [
+          "entity-c"
+        ],
+        "style": "dependency",
+        "line": "solid",
+        "ends": {
+          "target": "open-arrow"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "sc-sc_abs-super",
+        "sources": [
+          "sc-sc_abs"
+        ],
+        "targets": [
+          "entity-ae"
+        ],
+        "style": "dependency",
+        "line": "dashed",
+        "ends": {
+          "target": "open-arrow"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      }
+    ]
+  }
+}

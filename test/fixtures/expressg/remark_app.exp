@@ -1,0 +1,19 @@
+SCHEMA lib;
+  ENTITY widget; END_ENTITY;
+  ENTITY gadget; END_ENTITY;
+END_SCHEMA;
+SCHEMA app;
+  USE FROM lib (widget AS w);
+  REFERENCE FROM lib (gadget);
+  (*"app.__expressg"
+  [[app_expg1]]
+  [.svgmap]
+  ====
+  image::appexpg1.svg[]
+
+  * <<express:app>>; 1
+  * <<express:lib>>; 2
+  * <<express:lib>>; 3
+  ====
+  *)
+END_SCHEMA;

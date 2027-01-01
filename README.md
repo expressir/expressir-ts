@@ -6,6 +6,7 @@ check and resolve; the ISO 10303-21 population (parse, validate, recovery,
 round trip, diff, tagged-value wire, typing, clause 12 semantic
 validation); SHTOLO flatten and concat; coverage; the XSD, ISO 10303-28
 uos and JSON Schema writers; OWL 2 Turtle, SHACL 1.0 / JSON-LD and
+EXPRESS-G DIM 0.2 documents (entity, schema and page levels), and
 interface GraphViz DOT; the P28 uos/document readers; the evaluator
 (expressions, function calls,
 WHERE rules, population checks, builtins); schema compare and patch; the
@@ -26,9 +27,15 @@ import {
   uosXml,
   populationWireJson,
   lspSymbols,
+  expressgEntity,
+  expressgSchema,
+  expressgPages,
 } from "expressir";
 
 const wire = wireSchema("SCHEMA demo; ENTITY e; a : STRING; END_ENTITY; END_SCHEMA;");
+const entityDim = expressgEntity(wire);
+const schemaDim = expressgSchema(wire);
+const pagesJson = expressgPages(attachRemarks(wire, source), null, { max_nodes: 20 });
 console.log(format(attachRemarks(wire, source)));
 
 const verdict = validatePopulation(["E"], populationSource);
@@ -48,15 +55,16 @@ consume, the same shape the C ABI's `expr_parse_schema` returns);
 
 ## Exported surface
 
-All 40 exported functions and the `Session` class of the vendored wasm
-build (expressir-rs v2.5.37 + SHACL/JSON-LD merged in PR #321,
-`b3a63c4`) are wrapped:
+All 43 exported functions and the `Session` class of the vendored wasm
+build (expressir-rs v2.5.37 + SHACL/JSON-LD PR #321 + OWL 2 parity PR
+#326, `000cd12`) are wrapped: the 40 prior functions plus the three
+EXPRESS-G DIM 0.2 emitters.
 
 | Area | Functions |
 |---|---|
 | Schema | `wireSchema`, `parseSchema`, `attachRemarks`, `format`, `formatWithOptions`, `check`, `resolve`, `flattenSchema`, `concatSchema`, `coverage`, `scanAscii`, `scanRemarks` |
 | Session | `IncrementalSession` (class: `applyEdit`, `wire`, `close`) |
-| Interop & schema compare | `xsdXml`, `jsonSchema`, `owl`, `shacl`, `jsonld`, `interfaceDot`, `schemaCompare`, `schemaPatch` |
+| Interop & schema compare | `xsdXml`, `jsonSchema`, `owl`, `shacl`, `jsonld`, `expressgEntity`, `expressgSchema`, `expressgPages`, `interfaceDot`, `schemaCompare`, `schemaPatch` |
 | Population & P28 | `parsePopulation`, `validatePopulation`, `parsePopulationRecovering`, `roundTripPopulation`, `populationWireJson`, `diffPopulation`, `typePopulation`, `validatePopulationSemantic`, `uosXml`, `uosParse`, `documentParse`, `xref` |
 | Evaluator | `evalExpression`, `evalCall`, `evalRulesCheck`, `evalPopulationCheck`, `evalBuiltin` |
 | LSP | `lspSymbols`, `lspInventory`, `lspRenameEdits` |
@@ -78,6 +86,20 @@ pretty)` is the `@context` document (`shacl(schema, baseIri, "context")
 the gate population encoding (`GatePopulation`, the shape `uosParse`
 returns); `interfaceDot` takes a repository wire (resolve it first so
 interface targets carry names).
+
+EXPRESS-G notes: `expressgEntity`, `expressgSchema` and `expressgPages`
+take a schema node (`wireSchema(...).schemas[0]`, no repository scope) or
+an ExpFile wire (sibling schemas resolve `USE`/`REFERENCE` interfaces;
+the optional `schema` name selects the schema); `expressgPages` reads the
+schema's `__expressg` remark blocks from an attached wire
+(`attachRemarks(wireSchema(source), source)`). Options mirror the Ruby
+keywords: `title`/`description` (string, `false` to omit, null default),
+`graph_id`, and for pages `max_nodes`, `include_schema_level` and `plan`
+(`"auto"` / `"remarks"`). Output is byte-identical to the Ruby canonical
+fixtures (`test/fixtures/expressg/`). SVG rendering is not part of the
+wasm surface (it executes an external etassia executable): emit the DIM
+0.2 document and render it with etassia; the C ABI, PyO3 and native Rust
+tiers expose the renderer bridge.
 
 `formatWithOptions(wire, noRemarks, keepUntaggedRemarks)` adds the
 formatter's `keep_untagged_remarks` pair: with `noRemarks` set,

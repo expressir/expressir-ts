@@ -1,0 +1,309 @@
+{
+  "dim": "0.2",
+  "notation": "express-g",
+  "title": "Complete entity level diagram of annex_d_constraints (Page 1 of 1)",
+  "description": "EXPRESS-G entity level diagram of schema annex_d_constraints",
+  "graph": {
+    "id": "schema-annex_d_constraints",
+    "layoutOptions": {
+      "elk.algorithm": "layered",
+      "elk.direction": "RIGHT",
+      "elk.spacing.nodeNode": "48",
+      "elk.layered.spacing.nodeNodeBetweenLayers": "120"
+    },
+    "children": [
+      {
+        "id": "entity-sup",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "sup",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-sub",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "sub",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "entity-free",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "*free",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-constrained",
+        "width": 120,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "content": [
+          {
+            "kind": "label",
+            "text": "*constrained",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "type-values_type",
+        "width": 112,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dashed",
+        "content": [
+          {
+            "kind": "label",
+            "text": "values_type",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-INTEGER",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "INTEGER",
+            "role": "title"
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "subtype-sub-0",
+        "sources": [
+          "entity-sup"
+        ],
+        "targets": [
+          "entity-sub"
+        ],
+        "style": "generalization",
+        "line": "thick",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-sup-a",
+        "sources": [
+          "entity-sup"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "a",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-sub-a",
+        "sources": [
+          "entity-sub"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "(RT) *a",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-sub-b",
+        "sources": [
+          "entity-sub"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "*b",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-sub-c",
+        "sources": [
+          "entity-sub"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "*c",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-sub-children",
+        "sources": [
+          "entity-sub"
+        ],
+        "targets": [
+          "entity-sub"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "children S[0:?]",
+            "placement": "source",
+            "side": "above"
+          },
+          {
+            "text": "(INV) *parents S[0:2]",
+            "placement": "source",
+            "side": "below"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "derived-sub-dval",
+        "sources": [
+          "entity-sub"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "(DER) *dval",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "type-constrained-repr",
+        "sources": [
+          "type-constrained"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "type-values_type-repr",
+        "sources": [
+          "type-values_type"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "*A[1:3]",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      }
+    ]
+  }
+}

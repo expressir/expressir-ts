@@ -1,0 +1,1252 @@
+[
+  {
+    "dim": "0.2",
+    "notation": "express-g",
+    "title": "Complete entity level diagram of set_theory_schema (Page 1 of 1)",
+    "description": "EXPRESS-G entity level diagram of schema set_theory_schema (set_theory_schema_expg1)",
+    "graph": {
+      "id": "schema-set_theory_schema-page-1",
+      "layoutOptions": {
+        "elk.algorithm": "layered",
+        "elk.direction": "RIGHT",
+        "elk.spacing.nodeNode": "48",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "120"
+      },
+      "children": [
+        {
+          "id": "xref-classification_schema.class",
+          "width": 240,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "classification_schema.class",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "1"
+          }
+        },
+        {
+          "id": "xref-classification_schema.class-occ2",
+          "width": 240,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "classification_schema.class",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "2"
+          }
+        },
+        {
+          "id": "xref-classification_schema.class-occ3",
+          "width": 240,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "classification_schema.class",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "3"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.identifier",
+          "width": 296,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.identifier",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "4"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.identifier-occ2",
+          "width": 296,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.identifier",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "5"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.identifier-occ3",
+          "width": 296,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.identifier",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "6"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.identifier-occ4",
+          "width": 296,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.identifier",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "7"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.label",
+          "width": 256,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.label",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "8"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.label-occ2",
+          "width": 256,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.label",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "9"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.label-occ3",
+          "width": 256,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.label",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "10"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.label-occ4",
+          "width": 256,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.label",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "11"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.text",
+          "width": 248,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.text",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "12"
+          }
+        },
+        {
+          "id": "xref-support_resource_schema.text-occ2",
+          "width": 248,
+          "height": 40,
+          "shape": "rounded",
+          "frame": "dashed",
+          "content": [
+            {
+              "kind": "label",
+              "text": "support_resource_schema.text",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "13"
+          }
+        },
+        {
+          "id": "entity-complement",
+          "width": 104,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "complement",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "14"
+          }
+        },
+        {
+          "id": "entity-intersection",
+          "width": 120,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "intersection",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "15"
+          }
+        },
+        {
+          "id": "entity-power_set",
+          "width": 100,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "power_set",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "16"
+          }
+        },
+        {
+          "id": "entity-proper_subset",
+          "width": 128,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "proper_subset",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "17"
+          }
+        },
+        {
+          "id": "entity-same_membership",
+          "width": 144,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "same_membership",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "18"
+          }
+        },
+        {
+          "id": "entity-subset",
+          "width": 100,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "subset",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "19"
+          }
+        },
+        {
+          "id": "entity-union",
+          "width": 100,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "union",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "20"
+          }
+        },
+        {
+          "id": "entity-union_of_all_members",
+          "width": 184,
+          "height": 40,
+          "shape": "rect",
+          "content": [
+            {
+              "kind": "label",
+              "text": "union_of_all_members",
+              "role": "title"
+            }
+          ],
+          "link": {
+            "href": "21"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "subtype-proper_subset-0",
+          "sources": [
+            "entity-subset"
+          ],
+          "targets": [
+            "entity-proper_subset"
+          ],
+          "style": "generalization",
+          "line": "thick",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-complement-id",
+          "sources": [
+            "entity-complement"
+          ],
+          "targets": [
+            "xref-support_resource_schema.identifier"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "id",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-complement-name",
+          "sources": [
+            "entity-complement"
+          ],
+          "targets": [
+            "xref-support_resource_schema.label"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "name",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-complement-description",
+          "sources": [
+            "entity-complement"
+          ],
+          "targets": [
+            "xref-support_resource_schema.text"
+          ],
+          "style": "association",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "description",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-complement-set_1",
+          "sources": [
+            "entity-complement"
+          ],
+          "targets": [
+            "xref-classification_schema.class"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "*set_1",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-complement-set_2",
+          "sources": [
+            "entity-complement"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "*set_2",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-complement-universe",
+          "sources": [
+            "entity-complement"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "universe",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-intersection-id",
+          "sources": [
+            "entity-intersection"
+          ],
+          "targets": [
+            "xref-support_resource_schema.identifier-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "id",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-intersection-name",
+          "sources": [
+            "entity-intersection"
+          ],
+          "targets": [
+            "xref-support_resource_schema.label-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "name",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-intersection-description",
+          "sources": [
+            "entity-intersection"
+          ],
+          "targets": [
+            "xref-support_resource_schema.text-occ2"
+          ],
+          "style": "association",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "description",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-intersection-operand",
+          "sources": [
+            "entity-intersection"
+          ],
+          "targets": [
+            "xref-classification_schema.class"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "operand S[2:?]",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-intersection-resultant",
+          "sources": [
+            "entity-intersection"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "resultant",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-power_set-id",
+          "sources": [
+            "entity-power_set"
+          ],
+          "targets": [
+            "xref-support_resource_schema.identifier-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "id",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-power_set-name",
+          "sources": [
+            "entity-power_set"
+          ],
+          "targets": [
+            "xref-support_resource_schema.label-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "name",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-power_set-description",
+          "sources": [
+            "entity-power_set"
+          ],
+          "targets": [
+            "xref-support_resource_schema.text"
+          ],
+          "style": "association",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "description",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-power_set-base",
+          "sources": [
+            "entity-power_set"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "*base",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-power_set-derived",
+          "sources": [
+            "entity-power_set"
+          ],
+          "targets": [
+            "xref-classification_schema.class"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "*derived",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-same_membership-id",
+          "sources": [
+            "entity-same_membership"
+          ],
+          "targets": [
+            "xref-support_resource_schema.identifier-occ4"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "id",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-same_membership-name",
+          "sources": [
+            "entity-same_membership"
+          ],
+          "targets": [
+            "xref-support_resource_schema.label-occ4"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "name",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-same_membership-description",
+          "sources": [
+            "entity-same_membership"
+          ],
+          "targets": [
+            "xref-support_resource_schema.text-occ2"
+          ],
+          "style": "association",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "description",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-same_membership-set_1",
+          "sources": [
+            "entity-same_membership"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "set_1",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-same_membership-set_2",
+          "sources": [
+            "entity-same_membership"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "set_2",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-subset-id",
+          "sources": [
+            "entity-subset"
+          ],
+          "targets": [
+            "xref-support_resource_schema.identifier"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "id",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-subset-name",
+          "sources": [
+            "entity-subset"
+          ],
+          "targets": [
+            "xref-support_resource_schema.label"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "name",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-subset-description",
+          "sources": [
+            "entity-subset"
+          ],
+          "targets": [
+            "xref-support_resource_schema.text"
+          ],
+          "style": "association",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "description",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-subset-subset",
+          "sources": [
+            "entity-subset"
+          ],
+          "targets": [
+            "xref-classification_schema.class"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "subset",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-subset-superset",
+          "sources": [
+            "entity-subset"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "superset",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union-id",
+          "sources": [
+            "entity-union"
+          ],
+          "targets": [
+            "xref-support_resource_schema.identifier-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "id",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union-name",
+          "sources": [
+            "entity-union"
+          ],
+          "targets": [
+            "xref-support_resource_schema.label-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "name",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union-description",
+          "sources": [
+            "entity-union"
+          ],
+          "targets": [
+            "xref-support_resource_schema.text-occ2"
+          ],
+          "style": "association",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "description",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union-operand",
+          "sources": [
+            "entity-union"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "operand S[2:?]",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union-resultant",
+          "sources": [
+            "entity-union"
+          ],
+          "targets": [
+            "xref-classification_schema.class"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "resultant",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union_of_all_members-id",
+          "sources": [
+            "entity-union_of_all_members"
+          ],
+          "targets": [
+            "xref-support_resource_schema.identifier-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "id",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union_of_all_members-name",
+          "sources": [
+            "entity-union_of_all_members"
+          ],
+          "targets": [
+            "xref-support_resource_schema.label-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "name",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union_of_all_members-description",
+          "sources": [
+            "entity-union_of_all_members"
+          ],
+          "targets": [
+            "xref-support_resource_schema.text"
+          ],
+          "style": "association",
+          "line": "dashed",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "description",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union_of_all_members-operand",
+          "sources": [
+            "entity-union_of_all_members"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ2"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "*operand",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        },
+        {
+          "id": "attr-union_of_all_members-resultant",
+          "sources": [
+            "entity-union_of_all_members"
+          ],
+          "targets": [
+            "xref-classification_schema.class-occ3"
+          ],
+          "style": "association",
+          "line": "solid",
+          "ends": {
+            "target": "open-circle"
+          },
+          "labels": [
+            {
+              "text": "*resultant",
+              "placement": "source",
+              "side": "above"
+            }
+          ],
+          "layoutOptions": {
+            "edge.routing": "orthogonal"
+          }
+        }
+      ]
+    }
+  }
+]

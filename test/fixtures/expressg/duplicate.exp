@@ -1,0 +1,17 @@
+SCHEMA sample;
+ENTITY a; END_ENTITY;
+ENTITY b;
+  attr : a;
+END_ENTITY;
+(*"sample.__expressg"
+[[sample_expg1]]
+[.svgmap]
+====
+image::sample.svg[]
+
+* <<express:sample.a>>; 1
+* <<express:sample.a>>; 2
+* <<express:sample.b>>; 3
+====
+*)
+END_SCHEMA;

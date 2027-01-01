@@ -5,7 +5,8 @@
 //! format and format options, check, resolve, population parse/validate/
 //! round-trip/type/semantic validation, diff, SHTOLO/expand, the P28
 //! uos/document readers, interop writers (XSD, UOS, JSON Schema, OWL,
-//! SHACL 1.0 / JSON-LD, interface DOT), the evaluator (expressions, calls, WHERE rules,
+//! SHACL 1.0 / JSON-LD, EXPRESS-G DIM 0.2, interface DOT), the
+//! evaluator (expressions, calls, WHERE rules,
 //! population checks, builtins), schema compare/patch, the checker,
 //! coverage, ASCII scan, the LSP document rows, and the incremental
 //! parse session. JSON in, JSON out. No EXPRESS code lives in this
@@ -58,6 +59,21 @@ interface WasmExpressir {
     pretty: boolean,
   ): string;
   jsonld(schema_json: string, base_iri: string | null, pretty: boolean): string;
+  expressg_entity(
+    wire_json: string,
+    schema: string | null,
+    options_json: string | null,
+  ): string;
+  expressg_schema(
+    wire_json: string,
+    schema: string | null,
+    options_json: string | null,
+  ): string;
+  expressg_pages(
+    wire_json: string,
+    schema: string | null,
+    options_json: string | null,
+  ): string;
   interface_dot(
     repository_json: string,
     root_schema: number,
@@ -649,6 +665,81 @@ export function jsonld(
   pretty = true,
 ): string {
   return wasm().jsonld(wireJsonOf(schema), baseIri, pretty);
+}
+
+/** The EXPRESS-G `title`/`description` option (the Ruby keyword): a
+ * custom string, `false` to omit the field, or null/undefined for the
+ * default text. */
+export type ExpressgTextOption = string | false | null | undefined;
+
+/** Options of the EXPRESS-G entity-level and schema-level emitters. */
+export interface ExpressgDocumentOptions {
+  title?: ExpressgTextOption;
+  description?: ExpressgTextOption;
+}
+
+/** Options of `expressgSchema`: also the graph id override. */
+export interface ExpressgSchemaOptions extends ExpressgDocumentOptions {
+  graph_id?: string | null;
+}
+
+/** Options of `expressgPages`. */
+export interface ExpressgPagesOptions {
+  /** Definitions per page (default 20, clamped to at least 1). */
+  max_nodes?: number | null;
+  /** Prepend a schema-level page to the automatic plan (default false). */
+  include_schema_level?: boolean | null;
+  /** `"auto"`, `"remarks"`, or null for the Ruby default (the schema's
+   * `__expressg` remark blocks when present, else automatic pagination). */
+  plan?: "auto" | "remarks" | null;
+}
+
+function expressgOptions(options: object | string | null | undefined): string | null {
+  return options === null || options === undefined ? null : wireJsonOf(options);
+}
+
+/** Renders a schema node (`wireSchema(source).schemas[0]`) or an ExpFile
+ * wire as an EXPRESS-G Annex D entity-level DIM 0.2 document (the Ruby
+ * `Expressir::Interop::Expressg.entity_json`). `schema` names the schema
+ * in an ExpFile wire (null or empty selects the first; a lone schema
+ * node has no repository scope). `options` may carry `title` and
+ * `description` (a string, `false` to omit, or null for the default). */
+export function expressgEntity(
+  wire: Record<string, unknown> | string,
+  schema: string | null = null,
+  options: ExpressgDocumentOptions | string | null = null,
+): string {
+  return wasm().expressg_entity(wireJsonOf(wire), schema, expressgOptions(options));
+}
+
+/** Renders a schema node or ExpFile wire as an EXPRESS-G Annex D
+ * schema-level DIM 0.2 document over the CLI entry set (the selected
+ * schema, or every schema of the wire, followed by the `USE`/`REFERENCE`
+ * interface targets not loaded in the wire). `options` may carry
+ * `title`, `description` and `graph_id`. */
+export function expressgSchema(
+  wire: Record<string, unknown> | string,
+  schema: string | null = null,
+  options: ExpressgSchemaOptions | string | null = null,
+): string {
+  return wasm().expressg_schema(wireJsonOf(wire), schema, expressgOptions(options));
+}
+
+/** Renders a schema node or ExpFile wire as the EXPRESS-G page DIM 0.2
+ * documents of one schema (a pretty-printed JSON array of documents; the
+ * Ruby `Expressir::Interop::Expressg.pages_json`). `options` may carry
+ * `max_nodes`, `include_schema_level` and `plan` (`"auto"` or
+ * `"remarks"`). Explicit plans read the schema's `__expressg` remark
+ * items, so pass a wire with attached remarks
+ * (`attachRemarks(wireSchema(source), source)`). SVG rendering is not
+ * part of the wasm surface (it needs an external etassia executable):
+ * emit the DIM 0.2 document and render it with etassia. */
+export function expressgPages(
+  wire: Record<string, unknown> | string,
+  schema: string | null = null,
+  options: ExpressgPagesOptions | string | null = null,
+): string {
+  return wasm().expressg_pages(wireJsonOf(wire), schema, expressgOptions(options));
 }
 
 /** The interface-dot options (the Ruby `InterfaceDot` defaults for any

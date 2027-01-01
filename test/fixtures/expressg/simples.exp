@@ -1,0 +1,13 @@
+SCHEMA simples;
+ENTITY e;
+  agg : AGGREGATE OF INTEGER;
+  g : GENERIC;
+  ge : GENERIC_ENTITY;
+  l : LOGICAL;
+  b : BOOLEAN;
+  bin : BINARY;
+  n : NUMBER;
+  r : REAL;
+  s : STRING;
+END_ENTITY;
+END_SCHEMA;
