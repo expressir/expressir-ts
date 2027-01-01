@@ -480,13 +480,15 @@ const SHACL_FIXTURES = [
 ];
 const SHACL_CUSTOM_BASE = "https://example.org/x#";
 const here = dirname(fileURLToPath(import.meta.url));
+// The golden outputs are Ruby-generated LF text; normalize a CRLF
+// checkout (or a Windows-authored copy) before the byte comparisons.
+const readLf = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 
 test("shacl and jsonld match the Ruby canonical fixtures", () => {
   const dir = join(here, "fixtures", "shacl");
-  const golden = (stem, suffix) =>
-    readFileSync(join(dir, `${stem}.${suffix}`), "utf8");
+  const golden = (stem, suffix) => readLf(join(dir, `${stem}.${suffix}`));
   for (const stem of SHACL_FIXTURES) {
-    const source = readFileSync(join(dir, `${stem}.exp`), "utf8");
+    const source = readLf(join(dir, `${stem}.exp`));
     const wire = wireSchema(source);
     const schema = wire.schemas[0];
     assert.equal(shacl(wire), golden(stem, "turtle"), stem);

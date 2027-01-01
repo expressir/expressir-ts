@@ -1,0 +1,2 @@
+# SHACL / JSON-LD golden outputs: byte-exact Ruby-generated text (LF).
+test/fixtures/shacl/* -text
