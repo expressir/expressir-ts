@@ -1,0 +1,24 @@
+SCHEMA app;
+ENTITY a; END_ENTITY;
+ENTITY b; END_ENTITY;
+(*"app.__expressg"
+[[app_expg1]]
+[.svgmap]
+====
+image::a.svg[]
+
+* <<express:app.a>>; 1
+* <<app_expg2>>; 2
+====
+*)
+(*"app.__expressg"
+[[app_expg2]]
+[.svgmap]
+====
+image::b.svg[]
+
+* <<express:app.b>>; 1
+* <<app_expg1>>; 2
+====
+*)
+END_SCHEMA;

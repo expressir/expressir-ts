@@ -1,0 +1,374 @@
+{
+  "dim": "0.2",
+  "notation": "express-g",
+  "title": "Custom title",
+  "description": "Custom desc",
+  "graph": {
+    "id": "schema-simples",
+    "layoutOptions": {
+      "elk.algorithm": "layered",
+      "elk.direction": "RIGHT",
+      "elk.spacing.nodeNode": "48",
+      "elk.layered.spacing.nodeNodeBetweenLayers": "120"
+    },
+    "children": [
+      {
+        "id": "entity-e",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "e",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-INTEGER",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "INTEGER",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-GENERIC",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "GENERIC",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-GENERIC_ENTITY",
+        "width": 136,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "GENERIC_ENTITY",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-LOGICAL",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "LOGICAL",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-BOOLEAN",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "BOOLEAN",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-BINARY",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "BINARY",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-NUMBER",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "NUMBER",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-REAL",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "REAL",
+            "role": "title"
+          }
+        ]
+      },
+      {
+        "id": "simple-STRING",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "bars": "right",
+        "content": [
+          {
+            "kind": "label",
+            "text": "STRING",
+            "role": "title"
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "attr-e-agg",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-INTEGER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "agg []",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-g",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-GENERIC"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "g",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-ge",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-GENERIC_ENTITY"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "ge",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-l",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-LOGICAL"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "l",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-b",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-BOOLEAN"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "b",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-bin",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-BINARY"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "bin",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-n",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-NUMBER"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "n",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-r",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-REAL"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "r",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      },
+      {
+        "id": "attr-e-s",
+        "sources": [
+          "entity-e"
+        ],
+        "targets": [
+          "simple-STRING"
+        ],
+        "style": "association",
+        "line": "solid",
+        "ends": {
+          "target": "open-circle"
+        },
+        "labels": [
+          {
+            "text": "s",
+            "placement": "source",
+            "side": "above"
+          }
+        ],
+        "layoutOptions": {
+          "edge.routing": "orthogonal"
+        }
+      }
+    ]
+  }
+}

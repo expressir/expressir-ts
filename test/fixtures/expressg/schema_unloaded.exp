@@ -1,0 +1,5 @@
+SCHEMA a;
+  USE FROM b (x AS y, z, w);
+  REFERENCE FROM c;
+  ENTITY e; END_ENTITY;
+END_SCHEMA;

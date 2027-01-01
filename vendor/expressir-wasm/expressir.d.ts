@@ -43,6 +43,12 @@ export function eval_population_check(schema_json: string, population_json: stri
 
 export function eval_rules_check(schema_json: string, population_json: string): string;
 
+export function expressg_entity(wire_json: string, schema?: string | null, options_json?: string | null): string;
+
+export function expressg_pages(wire_json: string, schema?: string | null, options_json?: string | null): string;
+
+export function expressg_schema(wire_json: string, schema?: string | null, options_json?: string | null): string;
+
 export function flatten_schema(repository_wire: string, root_id: string, longform_name: string): string;
 
 export function format(wire_json: string, no_remarks: boolean): string;

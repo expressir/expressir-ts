@@ -1,0 +1,80 @@
+{
+  "dim": "0.1",
+  "notation": "express-g",
+  "title": 5,
+  "graph": {
+    "id": 7,
+    "layoutOptions": [],
+    "children": [
+      {
+        "id": "a",
+        "width": 0,
+        "height": -1,
+        "shape": "circle",
+        "content": []
+      },
+      {
+        "id": "a",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "content": [
+          {
+            "kind": "label",
+            "text": "x",
+            "role": "title"
+          }
+        ],
+        "extra": 1
+      },
+      {
+        "id": "",
+        "width": 100,
+        "height": 40,
+        "shape": "rect",
+        "stroke": "dotted",
+        "bars": "both",
+        "frame": "double",
+        "divider": "yes",
+        "content": "x"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "sources": [],
+        "targets": [
+          "missing"
+        ],
+        "style": "weird",
+        "line": "curvy",
+        "ends": {
+          "target": "triangle",
+          "side": "up"
+        },
+        "labels": [
+          {
+            "text": 1,
+            "placement": 2,
+            "side": "top",
+            "offset": "x",
+            "role": 3
+          }
+        ]
+      },
+      {
+        "id": "e1",
+        "sources": [
+          "a"
+        ],
+        "targets": [
+          "a"
+        ],
+        "link": {
+          "href": "",
+          "title": 4
+        }
+      }
+    ]
+  }
+}
