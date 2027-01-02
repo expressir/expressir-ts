@@ -10,13 +10,13 @@
         "elk.algorithm": "layered",
         "elk.direction": "RIGHT",
         "elk.spacing.nodeNode": "48",
-        "elk.layered.spacing.nodeNodeBetweenLayers": "120"
+        "elk.layered.spacing.nodeNodeBetweenLayers": "200"
       },
       "children": [
         {
           "id": "xref-classification_schema.class",
           "width": 240,
-          "height": 40,
+          "height": 116,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -33,7 +33,7 @@
         {
           "id": "xref-classification_schema.class-occ2",
           "width": 240,
-          "height": 40,
+          "height": 116,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -50,7 +50,7 @@
         {
           "id": "xref-classification_schema.class-occ3",
           "width": 240,
-          "height": 40,
+          "height": 116,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -67,7 +67,7 @@
         {
           "id": "xref-support_resource_schema.identifier",
           "width": 296,
-          "height": 40,
+          "height": 56,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -84,7 +84,7 @@
         {
           "id": "xref-support_resource_schema.identifier-occ2",
           "width": 296,
-          "height": 40,
+          "height": 56,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -101,7 +101,7 @@
         {
           "id": "xref-support_resource_schema.identifier-occ3",
           "width": 296,
-          "height": 40,
+          "height": 56,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -135,7 +135,7 @@
         {
           "id": "xref-support_resource_schema.label",
           "width": 256,
-          "height": 40,
+          "height": 56,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -152,7 +152,7 @@
         {
           "id": "xref-support_resource_schema.label-occ2",
           "width": 256,
-          "height": 40,
+          "height": 56,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -169,7 +169,7 @@
         {
           "id": "xref-support_resource_schema.label-occ3",
           "width": 256,
-          "height": 40,
+          "height": 56,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -203,7 +203,7 @@
         {
           "id": "xref-support_resource_schema.text",
           "width": 248,
-          "height": 40,
+          "height": 96,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -220,7 +220,7 @@
         {
           "id": "xref-support_resource_schema.text-occ2",
           "width": 248,
-          "height": 40,
+          "height": 76,
           "shape": "rounded",
           "frame": "dashed",
           "content": [
@@ -237,7 +237,7 @@
         {
           "id": "entity-complement",
           "width": 104,
-          "height": 40,
+          "height": 136,
           "shape": "rect",
           "content": [
             {
@@ -253,7 +253,7 @@
         {
           "id": "entity-intersection",
           "width": 120,
-          "height": 40,
+          "height": 116,
           "shape": "rect",
           "content": [
             {
@@ -269,7 +269,7 @@
         {
           "id": "entity-power_set",
           "width": 100,
-          "height": 40,
+          "height": 116,
           "shape": "rect",
           "content": [
             {
@@ -301,7 +301,7 @@
         {
           "id": "entity-same_membership",
           "width": 144,
-          "height": 40,
+          "height": 116,
           "shape": "rect",
           "content": [
             {
@@ -317,7 +317,7 @@
         {
           "id": "entity-subset",
           "width": 100,
-          "height": 40,
+          "height": 136,
           "shape": "rect",
           "content": [
             {
@@ -333,7 +333,7 @@
         {
           "id": "entity-union",
           "width": 100,
-          "height": 40,
+          "height": 116,
           "shape": "rect",
           "content": [
             {
@@ -349,7 +349,7 @@
         {
           "id": "entity-union_of_all_members",
           "width": 184,
-          "height": 40,
+          "height": 116,
           "shape": "rect",
           "content": [
             {

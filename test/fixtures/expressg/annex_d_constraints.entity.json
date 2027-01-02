@@ -9,13 +9,13 @@
       "elk.algorithm": "layered",
       "elk.direction": "RIGHT",
       "elk.spacing.nodeNode": "48",
-      "elk.layered.spacing.nodeNodeBetweenLayers": "120"
+      "elk.layered.spacing.nodeNodeBetweenLayers": "184"
     },
     "children": [
       {
         "id": "entity-sup",
         "width": 100,
-        "height": 40,
+        "height": 56,
         "shape": "rect",
         "content": [
           {
@@ -28,7 +28,7 @@
       {
         "id": "entity-sub",
         "width": 100,
-        "height": 40,
+        "height": 96,
         "shape": "rect",
         "content": [
           {
@@ -82,7 +82,7 @@
       {
         "id": "simple-INTEGER",
         "width": 100,
-        "height": 40,
+        "height": 156,
         "shape": "rect",
         "bars": "right",
         "content": [
