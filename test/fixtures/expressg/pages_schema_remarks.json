@@ -16,7 +16,7 @@
         {
           "id": "schema-app",
           "width": 100,
-          "height": 40,
+          "height": 56,
           "shape": "rect",
           "divider": true,
           "content": [
@@ -82,7 +82,7 @@
           "labels": [
             {
               "text": "widget > w",
-              "placement": "middle",
+              "placement": "source",
               "side": "above"
             }
           ],
@@ -106,7 +106,7 @@
           "labels": [
             {
               "text": "gadget",
-              "placement": "middle",
+              "placement": "source",
               "side": "below"
             }
           ],
